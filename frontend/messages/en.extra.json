@@ -1,0 +1,51 @@
+{
+  "common": {
+    "loadFailed": "Couldn't load the data. Please try again.",
+    "backToDashboard": "Back to Dashboard",
+    "noResults": "No matching results.",
+    "retry": "Try again",
+    "year": "Year",
+    "month": "Month",
+    "day": "Day"
+  },
+  "auth": {
+    "emailTaken": "This email is already registered",
+    "phoneTab": "Mobile & OTP",
+    "emailTab": "Email & Password",
+    "phoneLabel": "Mobile number",
+    "phonePlaceholder": "0912 111 1111",
+    "invalidPhone": "Enter a valid 11-digit Iranian mobile number starting with 09",
+    "sendCode": "Send verification code",
+    "otpLabel": "6-digit verification code",
+    "otpSentTo": "Verification code sent to {phone}.",
+    "otpDemoHint": "Demo verification code: 123456",
+    "verifyAndSignIn": "Verify & Sign in",
+    "editPhone": "Edit number",
+    "resendCode": "Resend code",
+    "resendIn": "Resend in {seconds}s",
+    "invalidOtp": "Invalid verification code"
+  },
+  "tasks": {
+    "dueTime": "Time",
+    "markDone": "Mark as done",
+    "markTodo": "Reopen task",
+    "filterAll": "All",
+    "filterStatus": "Status",
+    "filterPriority": "Priority",
+    "searchPlaceholder": "Search task title or description…",
+    "onlyAssignedToMe": "Assigned to me only",
+    "emptyList": "No tasks to display yet.",
+    "emptyFiltered": "No tasks match the active filters.",
+    "clearFilters": "Clear filters",
+    "countSummary": "{count} tasks"
+  },
+  "calendar": {
+    "allDay": "All day",
+    "noTasksForDay": "No tasks are scheduled for this day."
+  },
+  "workspace": {
+    "joinModal": {
+      "demoCodeHint": "In demo mode, enter an invite code from your organization page (ODY-XXXX) or use the sample code ODY-DEMO."
+    }
+  }
+}

@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اودیسئوس | سیستم جامع مدیریت پروژه و عملیات هوشمند</title>
+
+  <!-- فونت‌های استاندارد پروژه -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Markazi+Text:wght@400..700&family=Parastoo:wght@400..700&display=swap" rel="stylesheet">
+  <!-- آیکون‌های Font Awesome 6.4.2 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <!-- اتصال به فایل استایل (گام ۱) -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- =========================================================================
+       صفحه ۱: احراز هویت (Login / Forgot Password / Reset Success / Register)
+       ========================================================================= -->
+  <section id="screen-auth" class="spa-screen active-screen">
+    <div class="auth-screen-container">
+      <div class="ambient-glow glow-purple"></div>
+      <div class="ambient-glow glow-green"></div>
+
+      <!-- کارت ۱: ورود -->
+      <div id="auth-card-login" class="auth-card active-auth-card">
+        <h1>خوش آمدید</h1>
+        <p class="auth-subtitle">به حساب کاربری خود وارد شوید</p>
+        <form id="loginForm">
+          <div class="auth-input-group">
+            <svg class="auth-input-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <input type="text" id="loginUsername" placeholder="نام کاربری یا ایمیل" value="Aylin" required>
+          </div>
+          <div class="auth-input-group">
+            <svg class="auth-input-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <input type="password" id="loginPassword" placeholder="رمز عبور" value="123456" required>
+          </div>
+          <div class="form-options">
+            <label class="remember-me"><input type="checkbox" checked> مرا به خاطر بسپار</label>
+            <a class="auth-link-gold" onclick="switchAuthCard('forgot')">فراموشی رمز عبور؟</a>
+          </div>
+          <button type="submit" class="btn-auth-primary" id="loginSubmitBtn">ورود</button>
+        </form>
+        <div class="auth-divider"><span>یا</span></div>
+        <button type="button" class="btn-google" onclick="handleGoogleLogin()">
+          <svg width="20" height="20" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          Continue with Google
+        </button>
+        <div style="text-align:center; margin-top:16px;">
+          <a class="auth-link-gold" style="color:var(--dark-green);" onclick="switchAuthCard('register')">ایجاد حساب کاربری</a>
+        </div>
+      </div>
+
+      <!-- کارت ۲: بازیابی رمز عبور -->
+      <div id="auth-card-forgot" class="auth-card">
+        <div class="alert-box" id="sessionAlert">
+          <div class="alert-content">
+            <svg class="alert-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <span>نشست شما منقضی شده است. برای ادامه وارد شوید.</span>
+          </div>
+          <button type="button" class="corner-close-btn" onclick="document.getElementById('sessionAlert').style.display='none'">×</button>
+        </div>
+        <h1>بازیابی رمز عبور</h1>
+        <form id="resetForm" style="margin-top:20px;">
+          <div class="auth-input-group">
+            <svg class="auth-input-icon" viewBox="0 0 24 24"><path d="M4 7.00005L10.2 11.65C11.2667 12.45 12.7333 12.45 13.8 11.65L20 7"></path><rect x="3" y="5" width="18" height="14" rx="2"></rect></svg>
+            <input type="email" id="resetEmail" placeholder="ایمیل، مثلا: bilbo@example.com" required dir="auto">
+          </div>
+          <div class="auth-action-group">
+            <a class="btn-auth-text" onclick="switchAuthCard('login')">ورود</a>
+            <button type="submit" class="btn-auth-primary" style="width:auto;" id="resetSubmitBtn">ارسال لینک</button>
+          </div>
+        </form>
+        <div style="text-align:center; margin-top:10px;">
+          <a class="auth-link-gold" style="color:var(--dark-green);" onclick="switchAuthCard('register')">ایجاد حساب کاربری</a>
+        </div>
+      </div>
+
+      <!-- کارت ۳: تایید پردازش بازیابی رمز -->
+      <div id="auth-card-forgot-success" class="auth-card">
+        <div class="success-icon-box">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <h1 style="text-align:right; font-size:36px; margin-bottom:14px;">درخواست شما پردازش شد.</h1>
+        <p style="color:var(--text-muted); font-size:16px; line-height:1.7; margin-bottom:28px;">
+          اگر حسابی با آدرس ایمیل شما وجود داشته باشد، به زودی دستورالعمل‌های بازیابی رمز عبور را دریافت خواهید کرد.
+        </p>
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" class="btn-auth-primary" style="width:auto; padding:12px 32px;" onclick="switchAuthCard('login')">ورود</button>
+        </div>
+      </div>
+
+      <!-- کارت ۴: ثبت‌نام حساب جدید -->
+      <div id="auth-card-register" class="auth-card">
+        <h1>ایجاد حساب کاربری</h1>
+        <p class="auth-subtitle">عضویت در فضای هوشمند اودیسئوس</p>
+        <form id="registerForm">
+          <div class="auth-input-group">
+            <svg class="auth-input-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <input type="text" id="regName" placeholder="نام و نام خانوادگی" required>
+          </div>
+          <div class="auth-input-group">
+            <svg class="auth-input-icon" viewBox="0 0 24 24"><path d="M4 7.00005L10.2 11.65C11.2667 12.45 12.7333 12.45 13.8 11.65L20 7"></path><rect x="3" y="5" width="18" height="14" rx="2"></rect></svg>
+            <input type="email" id="regEmail" placeholder="ایمیل سازمانی" required dir="auto">
+          </div>
+          <div class="auth-input-group">
+            <select id="regRole" style="padding-right:16px;">
+              <option value="مدیر پروژه">نقش: مدیر پروژه (Manager)</option>
+              <option value="مالک محصول">نقش: مالک محصول (Owner)</option>
+              <option value="توسعه‌دهنده ارشد">نقش: توسعه‌دهنده ارشد</option>
+              <option value="طراح محصول">نقش: طراح محصول</option>
+            </select>
+          </div>
+          <div class="auth-input-group">
+            <svg class="auth-input-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <input type="password" id="regPassword" placeholder="رمز عبور" required>
+          </div>
+          <button type="submit" class="btn-auth-primary">ثبت‌نام و ورود</button>
+        </form>
+        <div style="text-align:center; margin-top:14px;">
+          <a class="auth-link-gold" onclick="switchAuthCard('login')">بازگشت به صفحه ورود</a>
+        </div>
+      </div>
+
+      <div class="auth-page-footer">
+        <a onclick="switchAuthCard('login')">تسکولو (اودیسئوس)</a>
+        <span>|</span>
+        <a onclick="toggleAiChatWidget(true)">پشتیبانی</a>
+        <span>|</span>
+        <a onclick="toggleTheme()">تغییر تم</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       صفحه ۲: داشبورد دوحالته (عمومی و شخصی)
+       ========================================================================= -->
+  <section id="screen-dashboard" class="spa-screen">
+    <header class="dash-header">
+      <div class="header-right">
+        <button class="icon-btn" onclick="toggleDashDrawer()"><svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
+        <a class="brand-title" onclick="navigateToScreen('dashboard')">اودیسئوس</a>
+      </div>
+
+      <div class="header-center">
+        <div class="search-bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="dashSearchInput" placeholder="جستجوی پروژه‌ها، تسک‌ها و..." oninput="renderDashboardProjects()">
+        </div>
+
+        <div class="workspace-toggle" id="workspaceToggleWrap" title="تغییر بین فضای عمومی و شخصی">
+          <svg viewBox="0 0 24 24" class="workspace-icon"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <label class="switch">
+            <input type="checkbox" id="personalWorkspaceSwitch" onchange="handleWorkspaceModeToggle(this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="header-left">
+        <div class="profile-group">
+          <button class="icon-btn" id="dashThemeBtn" onclick="toggleTheme()"><i class="fa-solid fa-moon"></i></button>
+          <div class="user-avatar" id="dashUserAvatar" onclick="openProfileEditModal()" title="پروفایل و مهارت‌ها">A</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="sidebar-overlay" id="dashSidebarOverlay" onclick="toggleDashDrawer(false)"></div>
+    <aside class="dash-drawer-sidebar" id="dashDrawerSidebar">
+      <div class="sidebar-header">
+        <span class="brand-title">اودیسئوس</span>
+        <button class="icon-btn" onclick="toggleDashDrawer(false)"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <ul class="sidebar-menu">
+        <li><a onclick="toggleDashDrawer(false); openNotificationsModal();"><span class="sidebar-menu-left"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg> نوتیفیکیشن‌ها</span><span class="badge-pill" id="drawerNotifBadge">۳</span></a></li>
+        <li><a onclick="toggleDashDrawer(false); openTimelineModal();"><span class="sidebar-menu-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> تایم‌لاین</span></a></li>
+        <li><a onclick="toggleDashDrawer(false); openProfileEditModal();"><span class="sidebar-menu-left"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> پروفایل مهارتی و اهداف</span></a></li>
+        <li><a onclick="toggleDashDrawer(false); enterWorkspaceWithMenu('ai');"><span class="sidebar-menu-left"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg> پنل هوشمند AI Agent</span></a></li>
+        <li><a onclick="toggleDashDrawer(false); enterWorkspaceWithMenu('analytics');"><span class="sidebar-menu-left"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> گزارش عملکرد (Analytics)</span></a></li>
+        <li style="margin-top:auto; border-top:1px solid var(--border-color); padding-top:10px;">
+          <a onclick="toggleDashDrawer(false); enterWorkspaceWithMenu('settings');"><span class="sidebar-menu-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg> تنظیمات سازمان و سیستم</span></a>
+        </li>
+        <li>
+          <a style="color:var(--danger);" onclick="toggleDashDrawer(false); logoutToAuth();"><span class="sidebar-menu-left"><i class="fa-solid fa-right-from-bracket"></i> خروج از حساب</span></a>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="dash-main">
+      <div class="page-header">
+        <h1 class="welcome-title" id="dashWelcomeTitle">به اودیسئوس خوش آمدید</h1>
+        <div class="dash-project-card welcome-card" id="dashWelcomeCard" onclick="openProjectFromDashboard('proj-1')">
+          <div class="task-header">
+            <span class="task-title">به اودیسئوس خوش آمدید</span>
+            <button class="icon-btn" style="padding:0;" onclick="event.stopPropagation(); this.style.color='var(--gold-accent)'">
+              <svg width="18" height="18" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            </button>
+          </div>
+          <span style="font-size:12.5px; color:var(--text-muted);">کلیک جهت ورود به فضای کاری پروژه</span>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2 id="dashSectionTitle">پروژه‌های عمومی</h2>
+        <span style="font-size:13px; color:var(--text-muted);" id="dashProjectsCountLabel"></span>
+      </div>
+
+      <div class="task-grid" id="dashProjectsGrid"></div>
+    </main>
+  </section>
+
+  <!-- =========================================================================
+       صفحه ۳: فضای کاری جامع پروژه (Project Workspace + AI Agent + Analytics + RBAC)
+       ========================================================================= -->
+  <section id="screen-workspace" class="spa-screen">
+    <aside class="ws-sidebar">
+      <div class="sidebar-project-header" onclick="navigateToScreen('dashboard')" title="بازگشت به داشبورد پروژه‌ها">
+        <i class="fa-solid fa-house"></i>
+        <i class="fa-solid fa-chevron-left" style="font-size: 11px; color: var(--text-muted);"></i>
+        <span class="proj-title" id="sidebarProjectTitle">پروژه Odysseus</span>
+      </div>
+
+      <div class="sidebar-nav">
+        <div class="nav-item active" id="nav-tasks" onclick="switchMainMenu('tasks')">
+          <div class="nav-item-right"><i class="fa-solid fa-table-columns"></i><span>کارها (بورد کانبان)</span></div>
+        </div>
+        <div class="nav-item" id="nav-ai" onclick="switchMainMenu('ai')">
+          <div class="nav-item-right"><i class="fa-solid fa-wand-magic-sparkles"></i><span>هسته هوشمند (AI Agent)</span></div>
+          <span class="badge-pill gold">AI</span>
+        </div>
+        <div class="nav-item" id="nav-analytics" onclick="switchMainMenu('analytics')">
+          <div class="nav-item-right"><i class="fa-solid fa-chart-pie"></i><span>گزارش و تحلیل (Analytics)</span></div>
+        </div>
+        <div class="nav-item" id="nav-timesheet" onclick="switchMainMenu('timesheet')">
+          <div class="nav-item-right"><i class="fa-regular fa-clock"></i><span>زمان‌های کاری</span></div>
+        </div>
+        <div class="nav-item" id="nav-chats" onclick="switchMainMenu('chats')">
+          <div class="nav-item-right"><i class="fa-regular fa-comments"></i><span>گفتگوها</span></div>
+          <button class="nav-add-btn" title="ایجاد گفتگوی جدید" onclick="openNewChatModal(event)"><i class="fa-solid fa-plus"></i></button>
+        </div>
+        <div class="sub-nav-list" id="chatChannelsList"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="nav-item" onclick="openProjectSwitcherModal()">
+          <div class="nav-item-right"><i class="fa-solid fa-folder-tree"></i><span>جابجایی سریع پروژه</span></div>
+        </div>
+        <div class="nav-item" id="nav-users" onclick="openSettingsTab('teams')">
+          <div class="nav-item-right"><i class="fa-solid fa-user-shield"></i><span>نقش‌ها و دسترسی (RBAC)</span></div>
+        </div>
+        <div class="nav-item" id="nav-settings" onclick="openSettingsTab('project')">
+          <div class="nav-item-right"><i class="fa-solid fa-gear"></i><span>تنظیمات سازمان و پروژه</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="tabs-area" id="sheetsTabBar"></div>
+
+        <div class="popover-box" id="newSheetPopover">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h4 style="color:var(--dark-green);">ایجاد صفحه جدید</h4>
+            <button class="corner-close-btn" onclick="closeAllPopovers()">×</button>
+          </div>
+          <input type="text" id="newSheetInput" class="input-field" style="margin-bottom:12px;" placeholder="نام صفحه (مثلاً: اسپرینت ۱)..." onkeydown="if(event.key==='Enter') confirmAddSheet()">
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button class="btn-outline" onclick="closeAllPopovers()">انصراف</button>
+            <button class="btn-green" onclick="confirmAddSheet()">ایجاد</button>
+          </div>
+        </div>
+
+        <div class="topbar-left">
+          <div class="search-wrapper" id="searchWrapper">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="liveSearchInput" placeholder="جستجو در تسک‌ها..." onfocus="openSearchPanel()" oninput="handleLiveSearch(this.value)">
+            </div>
+
+            <div class="advanced-search-panel" id="advancedSearchPanel">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-weight:700; color:var(--dark-green);">فیلترهای پیشرفته</span>
+                <button class="corner-close-btn" onclick="document.getElementById('advancedSearchPanel').classList.remove('show')">×</button>
+              </div>
+              <div class="filter-row-item">
+                <span class="filter-row-label"><i class="fa-solid fa-user"></i> اعضا</span>
+                <select id="filterMember">
+                  <option value="">همه اعضا</option>
+                  <option value="Aylin">Aylin</option>
+                  <option value="آرمان محمدی">آرمان محمدی</option>
+                  <option value="نیکا رحیمی">نیکا رحیمی</option>
+                </select>
+              </div>
+              <div class="filter-row-item">
+                <span class="filter-row-label"><i class="fa-solid fa-layer-group"></i> بخش</span>
+                <select id="filterSection">
+                  <option value="">همه بخش‌ها</option>
+                  <option value="todo">برای انجام</option>
+                  <option value="doing">در حال انجام</option>
+                  <option value="done">انجام شده</option>
+                </select>
+              </div>
+              <div class="filter-row-item">
+                <span class="filter-row-label"><i class="fa-regular fa-calendar-days"></i> سررسید</span>
+                <div class="due-search-input-group">
+                  <input type="text" id="filterDue" placeholder="انتخاب یا تایپ..." onfocus="toggleSearchCalendar(true)">
+                  <button type="button" class="due-cal-trigger-btn" onclick="toggleSearchCalendar()"><i class="fa-regular fa-calendar"></i></button>
+                </div>
+              </div>
+              <div class="search-jalali-popover" id="searchJalaliPopover">
+                <div class="jalali-cal-header">
+                  <select id="searchCalMonth" onchange="renderSearchJalaliGrid()"></select>
+                  <select id="searchCalYear" onchange="renderSearchJalaliGrid()">
+                    <option value="۱۴۰۴">۱۴۰۴</option>
+                    <option value="۱۴۰۵" selected>۱۴۰۵</option>
+                    <option value="۱۴۰۶">۱۴۰۶</option>
+                  </select>
+                  <button type="button" style="font-size:11.5px; color:var(--danger); font-weight:700;" onclick="clearSearchDueDate()">پاک کردن</button>
+                </div>
+                <div class="jalali-weekdays"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div>
+                <div class="jalali-grid" id="searchJalaliGrid"></div>
+              </div>
+              <div class="filter-row-item">
+                <span class="filter-row-label"><i class="fa-solid fa-palette"></i> رنگ و برچسب</span>
+                <select id="filterColor">
+                  <option value="">همه رنگ‌ها</option>
+                  <option value="#7bb661">سبز روشن</option>
+                  <option value="#4f7942">سبز تیره</option>
+                  <option value="#b59a53">طلایی</option>
+                  <option value="#dc2626">قرمز</option>
+                </select>
+              </div>
+              <div class="filter-checkboxes-grid">
+                <label class="filter-check-label"><input type="checkbox" id="chkHasFile"> دارای فایل</label>
+                <label class="filter-check-label"><input type="checkbox" id="chkHasComment"> دارای دیدگاه</label>
+                <label class="filter-check-label"><input type="checkbox" id="chkEverywhere" checked> همه جا</label>
+                <label class="filter-check-label"><input type="checkbox" id="chkApprovedOnly"> تایید شده مدیر</label>
+              </div>
+              <div style="display:flex; justify-content:space-between;">
+                <button class="btn-outline" onclick="exportFilteredTasks()"><i class="fa-solid fa-file-export"></i> خروجی CSV</button>
+                <button class="btn-green" onclick="applyAdvancedFilters()"><i class="fa-solid fa-check"></i> اعمال</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-group" id="profileWrap">
+            <button class="icon-btn" onclick="toggleTheme()" title="تغییر تم"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+            <div class="avatar-circle" id="headerAvatar" onclick="toggleProfileDropdown()">A</div>
+            <div class="advanced-search-panel" id="profileDropdown" style="width:220px; top:48px; padding:8px 0;">
+              <div style="padding:8px 14px; border-bottom:1px solid var(--border-color);">
+                <div style="font-weight:700;" id="profDropName">Aylin</div>
+                <div style="font-size:11.5px; color:var(--text-muted);" id="profDropEmail">aylin@odysseus.ir</div>
+              </div>
+              <div class="context-menu-item" onclick="openProfileEditModal()"><i class="fa-solid fa-user-pen"></i><span>پروفایل، مهارت‌ها و اهداف</span></div>
+              <div class="context-menu-item" onclick="navigateToScreen('dashboard')"><i class="fa-solid fa-grip"></i><span>داشبورد پروژه‌ها</span></div>
+              <div class="context-menu-item danger" onclick="logoutToAuth()"><i class="fa-solid fa-right-from-bracket"></i><span>خروج از حساب</span></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- نمای ۱: بورد کانبان -->
+      <main class="board-container" id="kanbanBoardView"></main>
+
+      <!-- نمای ۲: پنل اختصاصی AI Agent -->
+      <section class="ai-agent-view" id="aiAgentView">
+        <div class="panel-card-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h3 style="color:var(--dark-green); font-size:18px;"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--gold-accent);"></i> هسته هوش مصنوعی اودیسئوس (Odysseus AI Agent)</h3>
+              <p style="color:var(--text-muted); font-size:13px;">تبدیل درخواست متنی به تسک ساختاریافته، تخمین پیچیدگی و پیشنهاد هوشمند مسئول بر اساس مهارت‌ها و زمان آزاد</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:12.5px; font-weight:700;">تخصیص خودکار:</span>
+              <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+            <input type="text" id="aiPromptTaskInput" class="input-field" style="flex:1; min-width:260px;" placeholder="درخواست خود را به زبان ساده بنویسید (مثلاً: طراحی و پیاده‌سازی دیتابیس PostgreSQL و مدل‌های تسک برای اسپرینت اول)...">
+            <button class="btn-green" onclick="runOdysseusAiAgent()"><i class="fa-solid fa-bolt"></i> تحلیل و پیشنهاد هوشمند</button>
+          </div>
+
+          <div id="aiActiveSuggestionBox" style="display:none; background:var(--bg-body); border:1px solid var(--primary-green); border-radius:var(--radius-md); padding:16px; margin-bottom:16px;"></div>
+        </div>
+
+        <div class="panel-card-box">
+          <h4 style="color:var(--dark-green); margin-bottom:12px;"><i class="fa-solid fa-clock-rotate-left"></i> تاریخچه اجرا و استدلال‌های AI Agent (AI_Agent_Run Logs)</h4>
+          <div id="aiAgentRunsHistoryList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </section>
+
+      <!-- نمای ۳: پنل جامع گزارش‌ها و عملکرد (Analytics) -->
+      <section class="analytics-view" id="analyticsView">
+        <div class="analytics-kpi-grid" id="analyticsKpiGrid"></div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:20px;">
+          <div class="panel-card-box">
+            <h4 style="color:var(--dark-green); margin-bottom:14px;"><i class="fa-solid fa-users-viewfinder"></i> عملکرد فردی و ظرفیت اعضای تیم</h4>
+            <div id="analyticsIndividualList" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+          <div class="panel-card-box">
+            <h4 style="color:var(--dark-green); margin-bottom:14px;"><i class="fa-solid fa-building-flag"></i> پیشرفت دپارتمان‌ها و اهداف سازمانی</h4>
+            <div id="analyticsDepartmentList" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- نمای ۴: زمان‌های کاری -->
+      <section class="worktimes-view" id="workTimesView">
+        <div class="worktimes-toolbar">
+          <div class="wt-toolbar-right">
+            <button class="btn-green" onclick="addWorkTimeRecord()"><i class="fa-solid fa-plus"></i> اضافه کن</button>
+            <input type="text" id="wtTimeInput" class="wt-control" style="width:125px;" placeholder="زمان (01:30:00)">
+            <select id="wtDescSelect" class="wt-control">
+              <option value="توسعه و کدنویسی">توضیحات: توسعه و کدنویسی</option>
+              <option value="بررسی و تست">توضیحات: بررسی و تست</option>
+              <option value="جلسه هماهنگی">توضیحات: جلسه هماهنگی</option>
+              <option value="تحلیل سیستم">توضیحات: تحلیل سیستم</option>
+            </select>
+            <select id="wtTaskSelect" class="wt-control"><option value="">انتخاب کار (تسک)...</option></select>
+          </div>
+          <div class="wt-toolbar-left">
+            <button class="btn-outline" onclick="exportWorkTimes()"><i class="fa-solid fa-download"></i> گرفتن خروجی</button>
+            <select id="wtAggregateSelect" class="wt-control" onchange="renderWorkTimesView()">
+              <option value="none">تجمیع: عادی</option>
+              <option value="task">تجمیع بر اساس کار</option>
+              <option value="desc">تجمیع بر اساس توضیحات</option>
+            </select>
+            <div class="wt-total-badge" id="wtTotalBadge">زمان: ۰۰:۰۰:۰۰</div>
+          </div>
+        </div>
+        <div class="wt-table-card">
+          <div class="wt-row header"><span>عنوان کار</span><span>توضیحات</span><span>کاربر</span><span>مدت زمان</span><span>حذف</span></div>
+          <div id="wtRecordsList"></div>
+        </div>
+      </section>
+
+      <!-- نمای ۵: محیط گفتگوها -->
+      <section class="chat-module-view" id="chatModuleView">
+        <div class="chat-inner-sidebar">
+          <div>
+            <div class="chat-side-section-title"><span><i class="fa-solid fa-users"></i> اعضا</span><span id="chatMembersCount" style="font-size:12px; color:var(--text-muted);"></span></div>
+            <div style="display:flex; gap:6px; margin-bottom:10px;">
+              <input type="text" id="addChatMemberInput" class="input-field" style="padding:6px 10px;" placeholder="افزودن عضو..." onkeydown="if(event.key==='Enter') addMemberToActiveChat()">
+              <button class="btn-green" style="padding:6px 12px;" onclick="addMemberToActiveChat()"><i class="fa-solid fa-plus"></i></button>
+            </div>
+            <div id="chatRoomMembersList"></div>
+          </div>
+          <div>
+            <div class="chat-side-section-title"><span><i class="fa-solid fa-folder-open"></i> فایل‌ها</span></div>
+            <div id="chatRoomFilesList" style="font-size:13px; color:var(--text-muted);"></div>
+          </div>
+        </div>
+        <div class="chat-main-area">
+          <div class="chat-main-header">
+            <span id="activeChatRoomTitle">گفتگو</span>
+            <button class="btn-outline" style="color:var(--danger);" id="deleteActiveChatHeaderBtn" onclick="deleteActiveChatRoom()"><i class="fa-solid fa-xmark"></i> حذف این گفتگو</button>
+          </div>
+          <div class="chat-messages-container" id="chatMessagesContainer"></div>
+          <div class="chat-input-bar">
+            <div class="chat-attach-icons">
+              <button class="icon-circle-btn" onclick="insertMentionInChat()"><i class="fa-solid fa-at"></i></button>
+              <input type="file" id="chatFileInput" style="display:none;" onchange="handleChatFileUpload(this)">
+              <button class="icon-circle-btn" onclick="document.getElementById('chatFileInput').click()"><i class="fa-solid fa-paperclip"></i></button>
+            </div>
+            <textarea id="chatMessageTextarea" placeholder="متن پیام..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendChatRoomMessage();}"></textarea>
+            <button class="btn-green" style="height:42px;" onclick="sendChatRoomMessage()"><i class="fa-solid fa-paper-plane"></i> ارسال</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- نمای ۶: تنظیمات جامع (پروژه و داده، دپارتمان‌ها، تیم‌ها و مجوزهای RBAC، درونی‌سازی) -->
+      <section class="settings-view" id="settingsModuleView">
+        <div class="settings-container">
+          <div class="settings-main-tabs">
+            <div class="settings-main-tab active" data-tab="project" onclick="switchSettingsMainTab('project')">تنظیمات پروژه، سازمان و داده</div>
+            <div class="settings-main-tab" data-tab="departments" onclick="switchSettingsMainTab('departments')">مدیریت دپارتمان‌ها</div>
+            <div class="settings-main-tab" data-tab="teams" onclick="switchSettingsMainTab('teams')">نقش‌ها، تیم‌ها و مجوزها (RBAC)</div>
+            <div class="settings-main-tab" data-tab="integrations" onclick="switchSettingsMainTab('integrations')">درونی‌سازی (Integrations)</div>
+          </div>
+
+          <div id="settingsTabProject">
+            <div class="settings-sub-tabs" id="projectSubTabs">
+              <div class="settings-sub-tab active" onclick="switchProjectSubTab('overview', this)">نمای کلی و اهداف سازمان</div>
+              <div class="settings-sub-tab" onclick="switchProjectSubTab('categories', this)">دسته‌بندی‌ها و تگ‌های داده</div>
+              <div class="settings-sub-tab" onclick="switchProjectSubTab('sections', this)">بخش‌ها</div>
+              <div class="settings-sub-tab" onclick="switchProjectSubTab('advanced', this)">پشتیبان‌گیری و مدیریت داده</div>
+            </div>
+            <div class="settings-body-content" id="projectSubTabContent"></div>
+          </div>
+
+          <div id="settingsTabDepartments" style="display:none;" class="settings-body-content">
+            <div style="display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap;">
+              <input type="text" id="newDeptTitleInput" class="input-field" style="max-width:260px;" placeholder="نام دپارتمان جدید...">
+              <input type="text" id="newDeptHeadInput" class="input-field" style="max-width:220px;" placeholder="مدیر دپارتمان...">
+              <button class="btn-green" onclick="addNewDepartment()"><i class="fa-solid fa-plus"></i> افزودن دپارتمان</button>
+            </div>
+            <div id="departmentsSettingsList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:14px;"></div>
+          </div>
+
+          <div id="settingsTabTeams" style="display:none;" class="settings-body-content">
+            <div class="teams-two-col">
+              <div class="teams-col-box">
+                <h4 style="margin-bottom:12px; color:var(--dark-green);">لیست نقش‌ها و تیم‌ها</h4>
+                <div style="display:flex; gap:6px; margin-bottom:12px;">
+                  <input type="text" id="newTeamTitleInput" class="input-field" placeholder="عنوان نقش / تیم جدید..." onkeydown="if(event.key==='Enter') addNewTeam()">
+                  <button class="btn-gold" onclick="addNewTeam()"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                <div id="teamsListContainer"></div>
+              </div>
+
+              <div class="teams-col-box">
+                <h4 id="selectedTeamHeader" style="color:var(--dark-green); margin-bottom:10px;">افراد و مجوزهای نقش</h4>
+                <div style="margin-bottom:14px;">
+                  <label style="font-size:12.5px; font-weight:700; display:block; margin-bottom:6px;">هدف این نقش در سازمان (Role Goal):</label>
+                  <input type="text" id="selectedRoleGoalInput" class="input-field" onchange="saveSelectedRoleGoal(this.value)">
+                </div>
+                <div style="margin-bottom:14px;">
+                  <label style="font-size:12.5px; font-weight:700; display:block; margin-bottom:6px;">مجوزهای دسترسی اختصاصی (Permissions):</label>
+                  <div id="rolePermissionsMatrix" class="filter-checkboxes-grid" style="margin:0; padding:8px;"></div>
+                </div>
+                <div style="display:flex; gap:6px; margin-bottom:12px;">
+                  <input type="text" id="newTeamMemberInput" class="input-field" placeholder="افزودن عضو به این نقش..." onkeydown="if(event.key==='Enter') addMemberToSelectedTeam()">
+                  <button class="btn-green" onclick="addMemberToSelectedTeam()">افزودن</button>
+                </div>
+                <div id="teamMembersContainer"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="settingsTabIntegrations" style="display:none;" class="settings-body-content">
+            <div class="integration-list">
+              <div class="integration-item">
+                <div class="integration-info"><div class="integration-icon"><i class="fa-brands fa-dropbox"></i></div><div><div style="font-weight:700;">Dropbox</div><div style="color:var(--text-muted); font-size:12.5px;">اتصال حساب دراپ‌باکس برای پیوست مستقیم فایل‌ها</div></div></div>
+                <button class="btn-green" onclick="toggleConnectBtn(this)">اتصال</button>
+              </div>
+              <div class="integration-item">
+                <div class="integration-info"><div class="integration-icon"><i class="fa-brands fa-google-drive"></i></div><div><div style="font-weight:700;">Google Drive</div><div style="color:var(--text-muted); font-size:12.5px;">اشتراک‌گذاری اسناد گوگل درایو در کارت‌های پروژه</div></div></div>
+                <button class="btn-green" onclick="toggleConnectBtn(this)">اتصال</button>
+              </div>
+              <div class="integration-item">
+                <div class="integration-info"><div class="integration-icon"><i class="fa-regular fa-calendar-check"></i></div><div><div style="font-weight:700;">Google Calendar</div><div style="color:var(--text-muted); font-size:12.5px;">همگام‌سازی سررسید کارها با تقویم گوگل</div></div></div>
+                <button class="btn-green" onclick="toggleConnectBtn(this)">اتصال</button>
+              </div>
+              <div class="integration-item">
+                <div class="integration-info"><div class="integration-icon"><i class="fa-brands fa-github"></i></div><div><div style="font-weight:700;">کامیت‌های Github</div><div style="color:var(--text-muted); font-size:12.5px;">اتصال کامیت‌های مخزن گیت‌هاب به تسک‌ها</div></div></div>
+                <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+              </div>
+              <div class="integration-item">
+                <div class="integration-info"><div class="integration-icon"><i class="fa-brands fa-gitlab"></i></div><div><div style="font-weight:700;">کامیت‌های Gitlab</div><div style="color:var(--text-muted); font-size:12.5px;">دریافت خودکار گزارش کامیت‌ها و Merge Requestها</div></div></div>
+                <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
+              </div>
+              <div class="integration-item">
+                <div class="integration-info"><div class="integration-icon"><i class="fa-regular fa-envelope"></i></div><div><div style="font-weight:700;">پاسخ با ایمیل</div><div style="color:var(--text-muted); font-size:12.5px;">امکان ثبت دیدگاه روی کارها از طریق پاسخ به ایمیل</div></div></div>
+                <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       مودال ۱: ایجاد پروژه جدید در داشبورد
+       ========================================================================= -->
+  <div class="modal-overlay" id="createProjectModal" onclick="if(event.target===this) closeCreateProjectModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="createProjModalTitle">ایجاد پروژه جدید</h3>
+        <button class="corner-close-btn" onclick="closeCreateProjectModal()">×</button>
+      </div>
+      <div>
+        <label style="font-size:13px; font-weight:700; display:block; margin-bottom:6px;">عنوان پروژه</label>
+        <input type="text" id="newDashProjTitle" class="modal-input" placeholder="عنوان پروژه..." onkeydown="if(event.key==='Enter') submitCreateDashboardProject()">
+      </div>
+      <div>
+        <label style="font-size:13px; font-weight:700; display:block; margin-bottom:6px;">سازمان / دپارتمان</label>
+        <select id="newDashProjDept" class="modal-select"></select>
+      </div>
+      <div>
+        <label style="font-size:13px; font-weight:700; display:block; margin-bottom:6px;">هدف پروژه</label>
+        <input type="text" id="newDashProjGoal" class="modal-input" placeholder="هدف کلیدی این پروژه...">
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+        <button class="btn-primary" onclick="submitCreateDashboardProject()">بساز</button>
+        <button class="btn-secondary" onclick="loadSampleProjectTemplate()">بارگذاری نمونه</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       مودال ۲: جزئیات تسک پیشرفته (وابستگی تسک، پیچیدگی، تایید مدیر، سررسید شمسی)
+       ========================================================================= -->
+  <div id="taskModalOverlay" class="modal-backdrop" onclick="if(event.target.id==='taskModalOverlay') closeTaskModal()">
+    <div class="task-modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-header-right">
+          <div class="avatar-circle" id="modalCreatorAvatar">A</div>
+          <div style="flex:1;">
+            <input type="text" id="modalTaskTitle" class="modal-title-input" onchange="updateActiveTaskTitle(this.value)">
+            <div style="font-size:12px; color:var(--text-muted); margin-top:3px;" id="modalTaskMeta"></div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button class="btn-outline" id="modalAdminApprovalBtn" onclick="toggleTaskAdminApproval()"></button>
+          <button class="btn-gold" onclick="openAiChatFromModal()">
+            <i class="fa-solid fa-headset"></i><span>تماس با ما</span>
+          </button>
+          <button class="corner-close-btn" style="width:28px; height:28px; font-size:20px;" onclick="closeTaskModal()">×</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-main-col">
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <span class="action-link-btn" onclick="toggleDescEditor()"><i class="fa-solid fa-pencil"></i> افزودن توضیحات</span>
+            <span class="action-link-btn" onclick="document.getElementById('modalColorBar').classList.toggle('show')"><i class="fa-solid fa-tag"></i> افزودن برچسب</span>
+          </div>
+
+          <div class="tool-sub-panel" id="modalColorBar">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:13px; font-weight:700;">رنگ نوار کارت:</span>
+              <span style="width:24px;height:24px;border-radius:6px;background:#7bb661;cursor:pointer;" onclick="setTaskColor('#7bb661')"></span>
+              <span style="width:24px;height:24px;border-radius:6px;background:#4f7942;cursor:pointer;" onclick="setTaskColor('#4f7942')"></span>
+              <span style="width:24px;height:24px;border-radius:6px;background:#b59a53;cursor:pointer;" onclick="setTaskColor('#b59a53')"></span>
+              <span style="width:24px;height:24px;border-radius:6px;background:#dc2626;cursor:pointer;" onclick="setTaskColor('#dc2626')"></span>
+              <button class="btn-outline" style="margin-right:auto; padding:3px 10px;" onclick="setTaskColor('')">حذف رنگ</button>
+            </div>
+          </div>
+
+          <div id="modalDescDisplay" style="display:none; background:var(--bg-body); padding:12px 14px; border-radius:var(--radius-md); border:1px solid var(--border-color);"></div>
+          <div id="modalDescEditor" style="display:none; flex-direction:column; gap:8px;">
+            <textarea id="modalDescTextarea" class="input-field" rows="3" placeholder="توضیحات تسک..."></textarea>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button class="btn-outline" onclick="toggleDescEditor(false)">انصراف</button>
+              <button class="btn-green" onclick="saveTaskDescription()">ذخیره</button>
+            </div>
+          </div>
+
+          <div id="modalChecklistSection" style="display:none;">
+            <div style="font-weight:700; color:var(--dark-green); margin-bottom:8px; border-bottom:2px solid var(--border-color); padding-bottom:6px;">
+              <i class="fa-solid fa-list-check"></i> لیست انتخاب
+            </div>
+            <div id="modalChecklistItems"></div>
+          </div>
+
+          <div>
+            <div style="font-weight:700; color:var(--dark-green); margin-bottom:8px; border-bottom:2px solid var(--border-color); padding-bottom:6px;">
+              <i class="fa-solid fa-paperclip"></i> فایل‌ها
+            </div>
+            <div class="file-drop-zone">
+              <span>فایل را اینجا بیندازید</span>
+              <input type="file" id="modalFileInput" style="display:none;" onchange="handleTaskFileUpload(this)">
+              <button class="btn-green" onclick="document.getElementById('modalFileInput').click()">انتخاب فایل</button>
+            </div>
+            <div id="modalFilesList" style="margin-top:8px; display:flex; flex-direction:column; gap:6px;"></div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--border-color); padding-bottom:6px; margin-bottom:10px;">
+              <span style="font-weight:700; color:var(--dark-green);"><i class="fa-regular fa-comment-dots"></i> دیدگاه‌ها</span>
+              <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+            </div>
+            <textarea id="modalCommentInput" class="input-field" rows="3" placeholder="متن دیدگاه..."></textarea>
+            <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+              <button class="btn-green" onclick="submitTaskComment()">ارسال</button>
+            </div>
+            <div id="modalCommentsList" style="margin-top:12px; display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+
+        <div class="modal-tools-col">
+          <div class="tool-item" onclick="cycleTaskStatus()">
+            <i class="fa-regular fa-circle-dot"></i>
+            <span id="toolCurrentStatus" style="font-weight:700;">برای انجام</span>
+          </div>
+          <div class="tool-item" style="cursor:default;">
+            <i class="fa-solid fa-list-ul"></i>
+            <span id="toolCurrentList">لیست</span>
+          </div>
+          <hr style="border:none; border-top:1px solid var(--border-color); margin:4px 0;">
+
+          <!-- قابلیت جدید: درجه پیچیدگی تسک -->
+          <div class="tool-item" onclick="toggleToolSubPanel('subComplexity')">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span id="toolComplexityLabel">پیچیدگی: متوسط</span>
+          </div>
+          <div class="tool-sub-panel" id="subComplexity">
+            <select id="taskComplexitySelect" class="modal-select" onchange="setTaskComplexity(this.value)">
+              <option value="کم">کم (ساده)</option>
+              <option value="متوسط">متوسط</option>
+              <option value="زیاد">زیاد (پیچیده)</option>
+              <option value="بحرانی">بحرانی</option>
+            </select>
+          </div>
+
+          <!-- قابلیت جدید: وابستگی تسک (پیش‌نیاز) -->
+          <div class="tool-item" onclick="toggleToolSubPanel('subDependency')">
+            <i class="fa-solid fa-link"></i>
+            <span id="toolDependencyLabel">وابستگی تسک</span>
+          </div>
+          <div class="tool-sub-panel" id="subDependency">
+            <label style="font-size:11.5px; display:block; margin-bottom:4px;">انتخاب تسک پیش‌نیاز:</label>
+            <select id="taskDependencySelect" class="modal-select" onchange="setTaskDependency(this.value)"></select>
+          </div>
+
+          <div class="tool-item" onclick="toggleToolSubPanel('subDueDate')">
+            <i class="fa-regular fa-calendar-check"></i>
+            <span id="toolDueDateLabel">تعیین سررسید</span>
+          </div>
+          <div class="tool-sub-panel" id="subDueDate">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <select id="modalCalMonth" style="background:var(--bg-body); border:1px solid var(--border-color); border-radius:6px; padding:3px 6px; font-size:12px;" onchange="renderModalJalaliGrid()"></select>
+              <button style="font-size:12px; color:var(--danger); font-weight:700;" onclick="setTaskDueDate('')">پاک کردن</button>
+            </div>
+            <input type="text" id="customDueDateInput" class="input-field" style="margin-bottom:6px; padding:6px 10px;" placeholder="تاریخ دلخواه..." onchange="setTaskDueDate(this.value)">
+            <div class="jalali-grid" id="dueDateGrid"></div>
+          </div>
+
+          <div class="tool-item" onclick="toggleToolSubPanel('subChecklist')">
+            <i class="fa-solid fa-check-double"></i>
+            <span>افزودن لیست انتخاب</span>
+          </div>
+          <div class="tool-sub-panel" id="subChecklist">
+            <input type="text" id="newCheckItemInput" class="input-field" style="margin-bottom:6px; padding:6px 10px;" placeholder="عنوان مورد..." onkeydown="if(event.key==='Enter') addChecklistItem()">
+            <button class="btn-green" style="width:100%; justify-content:center;" onclick="addChecklistItem()">افزودن</button>
+          </div>
+
+          <div class="tool-item" style="color:var(--danger);" onclick="archiveCurrentTask()">
+            <i class="fa-solid fa-trash-can" style="color:var(--danger);"></i>
+            <span>حذف / بایگانی تسک</span>
+          </div>
+          <hr style="border:none; border-top:1px solid var(--border-color); margin:4px 0;">
+
+          <div class="tool-item" onclick="toggleToolSubPanel('subTimeLog')">
+            <i class="fa-solid fa-stopwatch"></i>
+            <span>ثبت زمان</span>
+          </div>
+          <div class="tool-sub-panel" id="subTimeLog">
+            <input type="text" id="modalTimeLogInput" class="input-field" style="margin-bottom:6px; padding:6px 10px;" placeholder="مثلاً 01:30:00">
+            <button class="btn-gold" style="width:100%; justify-content:center;" onclick="saveModalTimeLog()">ثبت</button>
+          </div>
+
+          <div class="tool-item" style="cursor:default; color:var(--dark-green); font-weight:700;">
+            <i class="fa-regular fa-clock"></i>
+            <span id="toolTotalTime">کل زمان: ۰۰:۰۰:۰۰</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       مودال ۳: ایجاد گفتگوی جدید
+       ========================================================================= -->
+  <div id="newChatModalOverlay" class="modal-backdrop" onclick="if(event.target.id==='newChatModalOverlay') closeNewChatModal()">
+    <div class="compact-modal" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="color:var(--dark-green);"><i class="fa-regular fa-comments" style="color:var(--primary-green);"></i> ایجاد گفتگوی جدید</h3>
+        <button class="corner-close-btn" onclick="closeNewChatModal()">×</button>
+      </div>
+      <div>
+        <label style="display:block; margin-bottom:6px; font-weight:700;">عنوان گفتگو</label>
+        <input type="text" id="newChatTitleInput" class="input-field" placeholder="خالی بگذارید تا (گفتگوی ۱، ۲...) نام‌گذاری شود" onkeydown="if(event.key==='Enter') createNewChatSubmit()">
+      </div>
+      <div>
+        <label style="display:block; margin-bottom:6px; font-weight:700;">اعضا</label>
+        <input type="text" id="newChatMemberSearch" class="input-field" style="margin-bottom:8px;" placeholder="جستجوی اعضا..." oninput="filterChatModalMembers(this.value)">
+        <div id="newChatMembersChecklist" style="max-height:115px; overflow-y:auto; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:8px 12px; background:var(--bg-body);"></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn-outline" onclick="closeNewChatModal()">انصراف</button>
+        <button class="btn-green" onclick="createNewChatSubmit()">درست کن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       مودال ۴: پروفایل کامل کاربر، مهارت‌ها، اهداف و برنامه کاری (User Management)
+       ========================================================================= -->
+  <div id="profileModalOverlay" class="modal-backdrop" onclick="if(event.target.id==='profileModalOverlay') closeProfileModal()">
+    <div class="modal-card wide-modal" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="color:var(--dark-green);"><i class="fa-solid fa-user-gear" style="color:var(--primary-green);"></i> پروفایل جامع، مهارت‌ها و برنامه کاری</h3>
+        <button class="corner-close-btn" onclick="closeProfileModal()">×</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div>
+          <label style="display:block; margin-bottom:4px; font-weight:700;">نام نمایشی</label>
+          <input type="text" id="editProfileNameInput" class="input-field">
+        </div>
+        <div>
+          <label style="display:block; margin-bottom:4px; font-weight:700;">ایمیل سازمانی</label>
+          <input type="email" id="editProfileEmailInput" class="input-field" dir="auto">
+        </div>
+        <div>
+          <label style="display:block; margin-bottom:4px; font-weight:700;">نقش سازمانی</label>
+          <select id="editProfileRoleSelect" class="modal-select">
+            <option value="مدیر پروژه">مدیر پروژه (Manager)</option>
+            <option value="مالک محصول">مالک محصول (Owner)</option>
+            <option value="توسعه‌دهنده ارشد">توسعه‌دهنده ارشد</option>
+            <option value="طراح UI/UX">طراح UI/UX</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; margin-bottom:4px; font-weight:700;">دپارتمان</label>
+          <select id="editProfileDeptSelect" class="modal-select"></select>
+        </div>
+        <div>
+          <label style="display:block; margin-bottom:4px; font-weight:700;">سطح دانش تخصصی</label>
+          <select id="editProfileKnowledgeSelect" class="modal-select">
+            <option value="Senior / ارشد">Senior / ارشد</option>
+            <option value="Mid-Level / میانی">Mid-Level / میانی</option>
+            <option value="Junior / جونیور">Junior / جونیور</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; margin-bottom:4px; font-weight:700;">ساعات کاری در دسترس (روزانه)</label>
+          <input type="number" id="editProfileHoursInput" class="input-field" min="1" max="16">
+        </div>
+      </div>
+      <div>
+        <label style="display:block; margin-bottom:4px; font-weight:700;">مهارت‌ها (Skills - جهت تطبیق هوشمند توسط AI Agent)</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="newSkillInput" class="input-field" placeholder="مهارت جدید..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addUserSkill();}">
+          <button type="button" class="btn-green" onclick="addUserSkill()">افزودن</button>
+        </div>
+        <div class="skills-tags-wrap" id="userSkillsTags"></div>
+      </div>
+      <div>
+        <label style="display:block; margin-bottom:4px; font-weight:700;">اهداف فردی و برنامه کاری</label>
+        <textarea id="editProfileGoalsInput" class="modal-textarea" rows="2"></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn-outline" onclick="closeProfileModal()">انصراف</button>
+        <button class="btn-green" onclick="saveProfileChanges()">ذخیره تغییرات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       مودال ۵: جابجایی سریع پروژه‌ها + نوتیفیکیشن‌ها + تایم‌لاین
+       ========================================================================= -->
+  <div id="projectModalOverlay" class="modal-backdrop" onclick="if(event.target.id==='projectModalOverlay') closeProjectModal()">
+    <div class="compact-modal" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="color:var(--dark-green);"><i class="fa-solid fa-folder-tree" style="color:var(--primary-green);"></i> پروژه‌های فضای کاری</h3>
+        <button class="corner-close-btn" onclick="closeProjectModal()">×</button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="newProjectTitleInput" class="input-field" placeholder="عنوان پروژه جدید..." onkeydown="if(event.key==='Enter') createNewProject()">
+        <button class="btn-green" onclick="createNewProject()">بساز</button>
+      </div>
+      <div id="projectsListContainer" style="display:flex; flex-direction:column; gap:8px; max-height:200px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="notificationsModal" onclick="if(event.target===this) this.classList.remove('active')">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="color:var(--dark-green);"><i class="fa-regular fa-bell"></i> نوتیفیکیشن‌ها</h3>
+        <button class="btn-outline" style="padding:4px 10px; font-size:12px;" onclick="clearAllNotifications()">پاک کردن همه</button>
+      </div>
+      <div id="notificationsListBody" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="timelineModal" onclick="if(event.target===this) this.classList.remove('active')">
+    <div class="modal-card wide-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="color:var(--dark-green);"><i class="fa-solid fa-clock-rotate-left"></i> تایم‌لاین فعالیت‌های سازمان</h3>
+        <button class="corner-close-btn" onclick="document.getElementById('timelineModal').classList.remove('active')">×</button>
+      </div>
+      <div id="timelineListBody" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       ویجت چت شناور سراسری «تماس با ما» + منوی راست‌کلیک
+       ========================================================================= -->
+  <button class="ai-fab-btn" id="aiFabBtn" title="تماس با ما (برای جابجایی بکشید)">
+    <i class="fa-solid fa-comment-medical"></i>
+  </button>
+
+  <div class="ai-chat-widget" id="aiChatWidget">
+    <div class="ai-widget-header" id="aiWidgetHeader" title="برای جابجایی پنجره بکشید">
+      <span>
+        <i class="fa-solid fa-grip-vertical" style="opacity:0.75; margin-left:6px; font-size:12px;"></i>
+        <i class="fa-solid fa-robot" style="color:#ffffff; margin-left:6px;"></i>
+        تماس با ما
+      </span>
+      <button style="color:#fff; font-size:18px; width:24px; height:24px; display:grid; place-items:center;" onclick="toggleAiChatWidget(false)">×</button>
+    </div>
+    <div class="ai-widget-messages" id="aiWidgetMessages">
+      <div class="ai-msg bot">مشکل یا درخواست خود را مطرح کنید...</div>
+    </div>
+    <div class="ai-widget-footer">
+      <input type="text" id="aiWidgetInput" class="input-field" placeholder="پیام خود را بنویسید..." onkeydown="if(event.key==='Enter') sendAiWidgetMessage()">
+      <button class="btn-green" onclick="sendAiWidgetMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+  <div class="custom-context-menu" id="customContextMenu"></div>
+
+  <!-- اسکریپت‌های برنامه (گام ۳ و گام ۴) -->
+  <script src="core.js"></script>
+  <script src="workspace.js"></script>
+</body>
+</html>

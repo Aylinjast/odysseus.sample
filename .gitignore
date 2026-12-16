@@ -1,0 +1,28 @@
+﻿# Dependencies & Virtual Environments
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Next.js build output
+.next/
+out/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite databases & uploaded media
+*.db
+*.db-journal
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+~$*

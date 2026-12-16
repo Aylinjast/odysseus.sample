@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اودیسئوس | پلتفرم جامع مدیریت پروژه و عملیات هوشمند</title>
+
+  <!-- فونت‌های استاندارد پروژه -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Lateef:wght@300;400;600;700&family=Markazi+Text:wght@400..700&family=Parastoo:wght@400..700&display=swap" rel="stylesheet">
+  <!-- آیکون‌های Font Awesome 6.4.2 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+  <style>
+    /* ================= متغیرهای سراسری تم (روشن و تاریک) ================= */
+    :root {
+      --bg-body: #f4f6f8;
+      --bg-auth: #f3f4f6;
+      --bg-header: #ffffff;
+      --bg-card: #ffffff;
+      --auth-card-bg: rgba(255, 255, 255, 0.72);
+      --auth-card-border: rgba(255, 255, 255, 0.55);
+
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border-color: #e5e7eb;
+
+      /* رنگ‌های سازمانی اودیسئوس */
+      --primary-green: #7bb661;
+      --primary-green-hover: #69a34f;
+      --dark-green: #4f7942;
+      --gold-accent: #b59a53;
+      --gold-hover: #9e8442;
+
+      --green-soft: rgba(123, 182, 97, 0.15);
+      --gold-soft: rgba(181, 154, 83, 0.15);
+
+      --input-bg: rgba(255, 255, 255, 0.92);
+      --input-border: rgba(0, 0, 0, 0.1);
+
+      --alert-bg: rgba(239, 68, 68, 0.08);
+      --alert-border: rgba(239, 68, 68, 0.22);
+      --alert-text: #dc2626;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --sidebar-width: 280px;
+    }
+
+    [data-theme="dark"] {
+      --bg-body: #111827;
+      --bg-auth: #0f172a;
+      --bg-header: #1f2937;
+      --bg-card: #1f2937;
+      --auth-card-bg: rgba(31, 41, 55, 0.78);
+      --auth-card-border: rgba(255, 255, 255, 0.08);
+
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --border-color: #374151;
+      --dark-green: #8bc372;
+
+      --input-bg: rgba(17, 24, 39, 0.85);
+      --input-border: rgba(255, 255, 255, 0.12);
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 12px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Parastoo', 'DM Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background-color 0.3s, color 0.3s;
+      user-select: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      outline: none;
+      border: none;
+      background: none;
+    }
+    button { cursor: pointer; }
+
+    /* مخفی/نمایش لایه‌های اصلی SPA */
+    .spa-screen {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+    }
+    .spa-screen.active-screen {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= ۱. استایل‌های بخش احراز هویت (Login / Forgot / Register) ================= */
+    .auth-screen-container {
+      background-color: var(--bg-auth);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .ambient-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .glow-purple {
+      top: -10%;
+      left: -10%;
+      width: 400px;
+      height: 400px;
+      background: rgba(99, 57, 201, 0.14);
+    }
+    .glow-green {
+      bottom: -10%;
+      right: -10%;
+      width: 500px;
+      height: 500px;
+      background: rgba(123, 182, 97, 0.22);
+    }
+
+    .auth-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 450px;
+      padding: 40px 34px;
+      background: var(--auth-card-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--auth-card-border);
+      border-radius: 24px;
+      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08);
+      display: none;
+      animation: fadeScale 0.25s ease;
+    }
+    .auth-card.active-auth-card {
+      display: block;
+    }
+
+    @keyframes fadeScale {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .auth-card h1 {
+      color: var(--gold-accent);
+      font-family: "Markazi Text", serif;
+      font-size: 42px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .auth-card p.auth-subtitle {
+      color: var(--dark-green);
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    .auth-input-group {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .auth-input-group input, .auth-input-group select {
+      width: 100%;
+      padding: 14px 45px 14px 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 12px;
+      color: var(--text-main);
+      font-size: 15px;
+      transition: all 0.25s ease;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .auth-input-group input:focus, .auth-input-group select:focus {
+      border-color: var(--primary-green);
+      box-shadow: 0 0 0 3px rgba(123, 182, 97, 0.2);
+    }
+
+    .auth-input-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: var(--primary-green);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    .form-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      margin: 8px 0 24px;
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      gap: 8px;
+      color: var(--text-main);
+    }
+
+    .remember-me input {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--text-muted);
+      border-radius: 4px;
+      background-color: #fff;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .remember-me input:checked {
+      background-color: var(--primary-green);
+      border-color: var(--primary-green);
+    }
+    .remember-me input:checked::after {
+      content: '✔';
+      color: white;
+      font-size: 12px;
+      position: absolute;
+    }
+
+    .auth-link-gold {
+      color: var(--gold-accent);
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .auth-link-gold:hover { opacity: 0.75; }
+
+    .btn-auth-primary {
+      width: 100%;
+      padding: 13px 28px;
+      background-color: var(--primary-green);
+      color: #ffffff;
+      border-radius: 24px;
+      font-size: 16.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+      box-shadow: 0 4px 12px rgba(123, 182, 97, 0.35);
+    }
+    .btn-auth-primary:hover {
+      background-color: var(--primary-green-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 15px rgba(123, 182, 97, 0.45);
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      margin: 20px 0;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid var(--input-border);
+    }
+    .auth-divider span { padding: 0 10px; }
+
+    .btn-google {
+      width: 100%;
+      padding: 12px;
+      background: #ffffff;
+      color: #1f2937;
+      border: 1px solid var(--input-border);
+      border-radius: 24px;
+      font-family: "DM Sans", sans-serif;
+      font-weight: 500;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .btn-google:hover {
+      background: #f8f9fa;
+      border-color: #d1d5db;
+    }
+
+    /* باکس هشدار انقضای نشست در فراموشی رمز */
+    .alert-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--alert-bg);
+      border: 1px solid var(--alert-border);
+      color: var(--alert-text);
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .alert-content {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .alert-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+
+    .auth-action-group {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .btn-auth-text {
+      color: var(--primary-green);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 10px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-auth-text:hover {
+      background-color: var(--green-soft);
+      color: var(--primary-green-hover);
+    }
+
+    .success-icon-box {
+      width: 48px;
+      height: 48px;
+      background-color: var(--green-soft);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--dark-green);
+      margin-bottom: 20px;
+    }
+
+    .auth-page-footer {
+      position: absolute;
+      bottom: 24px;
+      z-index: 1;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .auth-page-footer a {
+      color: var(--text-muted);
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .auth-page-footer a:hover { color: var(--primary-green); }
+
+    /* ================= ۲. استایل‌های داشبورد یکپارچه (عمومی + شخصی) ================= */
+    header.dash-header {
+      background-color: var(--bg-header);
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-right, .header-left, .header-center {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .header-center {
+      flex: 1;
+      justify-content: center;
+      max-width: 620px;
+      margin: 0 auto;
+      gap: 24px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .icon-btn:hover {
+      background-color: var(--bg-body);
+      color: var(--primary-green);
+    }
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .brand-title {
+      font-family: 'Markazi Text', serif;
+      font-size: 27px;
+      font-weight: 700;
+      color: var(--dark-green);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .search-bar {
+      width: 100%;
+      position: relative;
+    }
+    .search-bar input {
+      width: 100%;
+      padding: 10px 40px 10px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-bar input:focus { border-color: var(--primary-green); }
+    .search-bar svg {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      width: 18px;
+      height: 18px;
+    }
+
+    .workspace-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .workspace-icon {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: var(--text-muted);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.3s;
+    }
+    .workspace-toggle.active .workspace-icon {
+      stroke: var(--primary-green);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: var(--text-muted);
+      transition: .4s;
+      border-radius: 24px;
+      opacity: 0.6;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      right: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    input:checked + .slider {
+      background-color: var(--primary-green);
+      opacity: 1;
+    }
+    input:checked + .slider:before {
+      transform: translateX(-20px);
+    }
+
+    .profile-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-body);
+      padding: 4px 6px 4px 4px;
+      border-radius: 30px;
+      border: 1px solid var(--border-color);
+      position: relative;
+    }
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: var(--primary-green);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* منوی کشویی همبرگری داشبورد (Drawer Sidebar) */
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.4);
+      z-index: 50;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+    .dash-drawer-sidebar {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      right: -100%;
+      width: var(--sidebar-width);
+      background-color: var(--bg-header);
+      z-index: 60;
+      box-shadow: -4px 0 15px rgba(0,0,0,0.06);
+      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .dash-drawer-sidebar.active { right: 0; }
+    .sidebar-overlay.active { opacity: 1; visibility: visible; }
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sidebar-menu {
+      padding: 20px 0;
+      list-style: none;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-menu li a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .sidebar-menu li a:hover {
+      background-color: var(--bg-body);
+      color: var(--primary-green);
+    }
+    .sidebar-menu-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sidebar-menu li a svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+    .badge-pill {
+      background-color: var(--green-soft);
+      color: var(--dark-green);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    /* محتوای اصلی داشبورد */
+    main.dash-main {
+      flex: 1;
+      padding: 32px 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+    .welcome-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--dark-green);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 12px;
+    }
+    .section-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--dark-green);
+    }
+
+    .task-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+      width: 100%;
+    }
+    .task-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      position: relative;
+    }
+    .task-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-green);
+    }
+    .welcome-card {
+      width: 320px;
+      min-height: 120px;
+    }
+    .create-task-card {
+      border: 2px dashed var(--border-color);
+      background-color: transparent;
+      cursor: pointer;
+      min-height: 155px;
+    }
+    .create-task-card:hover {
+      background-color: var(--bg-card);
+    }
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .task-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .task-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+    .task-badge {
+      background-color: var(--green-soft);
+      color: var(--dark-green);
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    /* ================= ۳. مودال‌های استاندارد (پروژه، پروفایل مهارتی، نوتیفیکیشن، تایم‌لاین) ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s ease;
+      padding: 20px;
+    }
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal-card {
+      background-color: var(--bg-card);
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      transform: scale(0.95);
+      transition: transform 0.25s ease;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+    .modal-card.wide-modal {
+      max-width: 680px;
+    }
+    .modal-overlay.active .modal-card {
+      transform: scale(1);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .modal-header h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--dark-green);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-body {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group label {
+      font-size: 13.5px;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+    .modal-input, .modal-select, .modal-textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .modal-input:focus, .modal-select:focus, .modal-textarea:focus {
+      border-color: var(--primary-green);
+      background-color: var(--bg-card);
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--bg-body);
+    }
+    .modal-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-primary {
+      background-color: var(--primary-green);
+      color: white;
+      padding: 9px 22px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary:hover { background-color: var(--primary-green-hover); }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover {
+      background-color: var(--border-color);
+      color: var(--text-main);
+    }
+
+    /* تگ‌های مهارت کاربر در پروفایل */
+    .skills-tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .skill-chip {
+      background-color: var(--green-soft);
+      color: var(--dark-green);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .skill-chip button {
+      color: var(--danger);
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    /* منوی دراپ‌داون پروفایل در هدر */
+    .header-dropdown-menu {
+      position: absolute;
+      top: 46px;
+      left: 0;
+      width: 225px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 6px 0;
+      display: none;
+      z-index: 80;
+    }
+    .header-dropdown-menu.show { display: block; }
+    .dropdown-item {
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .dropdown-item i {
+      width: 18px;
+      color: var(--primary-green);
+      text-align: center;
+    }
+    .dropdown-item:hover {
+      background-color: var(--bg-body);
+      color: var(--primary-green);
+    }
+    .dropdown-item.danger { color: var(--danger); }
+    .dropdown-item.danger i { color: var(--danger); }
+
+    /* ================= ۴. ویجت چت هوش مصنوعی شناور سراسری (تماس با ما) ================= */
+    .floating-chat-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 56px;
+      height: 56px;
+      background-color: var(--primary-green);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(123, 182, 97, 0.45);
+      cursor: grab;
+      z-index: 990;
+      border: none;
+      touch-action: none;
+      transition: background-color 0.25s, box-shadow 0.25s;
+    }
+    .floating-chat-btn:active { cursor: grabbing; }
+    .floating-chat-btn:hover {
+      background-color: var(--dark-green);
+      box-shadow: 0 6px 16px rgba(79, 121, 66, 0.5);
+    }
+    .floating-chat-btn svg {
+      width: 26px;
+      height: 26px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ai-chat-widget {
+      position: fixed;
+      bottom: 98px;
+      right: 30px;
+      width: 345px;
+      height: 430px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 995;
+    }
+    .ai-chat-widget.show { display: flex; }
+
+    .ai-widget-header {
+      background-color: var(--dark-green);
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 14.5px;
+      cursor: move;
+      touch-action: none;
+    }
+    .ai-widget-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background-color: var(--bg-body);
+    }
+    .ai-msg {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      line-height: 1.5;
+      max-width: 85%;
+    }
+    .ai-msg.bot {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      align-self: flex-start;
+    }
+    .ai-msg.user {
+      background-color: var(--primary-green);
+      color: #ffffff;
+      align-self: flex-end;
+    }
+    .ai-widget-footer {
+      padding: 12px;
+      background-color: var(--bg-header);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      gap: 8px;
+    }
+
+    @media (max-width: 768px) {
+      .header-center { display: none; }
+      .welcome-card { width: 100% !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       بخش ۱: صفحات احراز هویت (Login, Forgot Password, Reset Success, Register)
+       ========================================================================= -->
+  <section id="screen-auth" class="spa-screen active-screen">
+    <div class="auth-screen-container">
+      <div class="ambient-glow glow-purple"></div>
+      <div class="ambient-glow glow-green"></div>
+
+      <!-- ۱.۱ کارت ورود (Login page.html) -->
+      <div id="auth-card-login" class="auth-card active-auth-card">
+        <h1>خوش آمدید</h1>
+        <p class="auth-subtitle">به حساب کاربری خود وارد شوید</p>
+
+        <form id="loginForm">
+          <div class="auth-input-group">
+            <svg class="auth-input-icon" viewBox="0 0 24 24">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <input type="text" id="loginUsername" placeholder="نام کاربری یا ایمیل" value="Aylin" required>
+          </div>
+
+          <div class="auth-input-group">
+            <svg class="auth-input-icon" viewBox="0 0 24 24">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <input type="password" id="loginPassword" placeholder="رمز عبور" value="123456" required>
+          </div>
+
+          <div class="form-options">
+            <label class="remember-me">
+              <input type="checkbox" id="loginRemember" checked>
+              مرا به خاطر بسپار
+            </label>
+            <a class="auth-link-gold" onclick="switchAuthCard('forgot')">فراموشی رمز عبور؟</a>
+          </div>
+
+          <button type="submit" class="btn-auth-primary" id="loginSubmitBtn">ورود</button>
+        </form>
+
+        <div class="auth-divider"><span>یا</span></div>
+
+        <button type="button" class="btn-google" onclick="handleGoogleLogin()">
+          <svg width="20" height="20" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          Continue with Google
+        </button>
+
+        <div style="text-align:center; margin-top:18px;">
+          <a class="auth-link-gold" style="color:var(--dark-green);" onclick="switchAuthCard('register')">ایجاد حساب کاربری جدید</a>
+        </div>
+      </div>
+
+      <!-- ۱.۲ کارت فراموشی رمز عبور (forget pass.html) -->
+      <div id="auth-card-forgot" class="auth-card">
+        <div class="alert-box" id="sessionAlert">
+          <div class="alert-content">
+            <svg class="alert-icon" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>نشست شما منقضی شده است. برای ادامه وارد شوید.</span>
+          </div>
+          <button type="button" class="corner-close-btn" onclick="document.getElementById('sessionAlert').style.display='none'">×</button>
+        </div>
+
+        <h1>بازیابی رمز عبور</h1>
+
+        <form id="resetForm" style="margin-top:20px;">
+          <div class="auth-input-group">
+            <svg class="auth-input-icon" viewBox="0 0 24 24">
+              <path d="M4 7.00005L10.2 11.65C11.2667 12.45 12.7333 12.45 13.8 11.65L20 7"></path>
+              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+            </svg>
+            <input type="email" id="resetEmail" placeholder="ایمیل، مثلا: bilbo@example.com" required dir="auto">
+          </div>
+
+          <div class="auth-action-group">
+            <a class="btn-auth-text" onclick="switchAuthCard('login')">ورود</a>
+            <button type="submit" class="btn-auth-primary" style="width:auto;" id="resetSubmitBtn">ارسال لینک</button>
+          </div>
+        </form>
+
+        <div style="text-align:center; margin-top:10px;">
+          <a class="auth-link-gold" style="color:var(--dark-green);" onclick="switchAuthCard('register')">ایجاد حساب کاربری</a>
+        </div>
+      </div>
+
+      <!-- ۱.۳ کارت تایید پردازش بازیابی رمز (Forget password 2.html) -->
+      <div id="auth-card-forgot-success" class="auth-card">
+        <div class="success-icon-box">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+
+        <h1 style="text-align:right; font-size:36px; margin-bottom:14px;">درخواست شما پردازش شد.</h1>
+        <p style="color:var(--text-muted); font-size:16.5px; line-height:1.7; margin-bottom:30px;">
+          اگر حسابی با آدرس ایمیل شما وجود داشته باشد، به زودی دستورالعمل‌های بازیابی رمز عبور را دریافت خواهید کرد.
+        </p>
+
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" class="btn-auth-primary" style="width:auto; padding:12px 32px;" onclick="switchAuthCard('login')">ورود</button>
+        </div>
+      </div>
+
+      <!-- ۱.۴ کارت ایجاد حساب کاربری جدید (Register) -->
+      <div id="auth-card-register" class="auth-card">
+        <h1>ایجاد حساب کاربری</h1>
+        <p class="auth-subtitle">به فضای هوشمند سازمانی اودیسئوس بپیوندید</p>
+
+        <form id="registerForm">
+          <div class="auth-input-group">
+            <svg class="auth-input-icon" viewBox="0 0 24 24">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <input type="text" id="regName" placeholder="نام و نام خانوادگی" required>
+          </div>
+
+          <div class="auth-input-group">
+            <svg class="auth-input-icon" viewBox="0 0 24 24">
+              <path d="M4 7.00005L10.2 11.65C11.2667 12.45 12.7333 12.45 13.8 11.65L20 7"></path>
+              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+            </svg>
+            <input type="email" id="regEmail" placeholder="ایمیل سازمانی" required dir="auto">
+          </div>
+
+          <div class="auth-input-group">
+            <select id="regRole" style="padding-right:16px;">
+              <option value="مدیر پروژه">نقش: مدیر پروژه (Manager)</option>
+              <option value="توسعه‌دهنده ارشد">نقش: توسعه‌دهنده ارشد</option>
+              <option value="طراح محصول">نقش: طراح محصول</option>
+              <option value="تحلیلگر داده">نقش: تحلیلگر داده</option>
+            </select>
+          </div>
+
+          <div class="auth-input-group">
+            <svg class="auth-input-icon" viewBox="0 0 24 24">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <input type="password" id="regPassword" placeholder="رمز عبور" required>
+          </div>
+
+          <button type="submit" class="btn-auth-primary" style="margin-top:8px;">ثبت‌نام و ورود به داشبورد</button>
+        </form>
+
+        <div style="text-align:center; margin-top:16px;">
+          <a class="auth-link-gold" onclick="switchAuthCard('login')">حساب کاربری دارید؟ وارد شوید</a>
+        </div>
+      </div>
+
+      <!-- فوتر استاتیک صفحه احراز هویت -->
+      <div class="auth-page-footer">
+        <a onclick="switchAuthCard('login')">اودیسئوس (تسکولو)</a>
+        <span>|</span>
+        <a onclick="toggleAiChatWidget(true)">پشتیبانی</a>
+        <span>|</span>
+        <a onclick="toggleGlobalTheme()">تغییر تم (روشن/تاریک)</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       بخش ۲: داشبورد یکپارچه دوحالته (Dashboard off_3 + Dashboard on_2)
+       ========================================================================= -->
+  <section id="screen-dashboard" class="spa-screen">
+    <!-- هدر چسبان داشبورد -->
+    <header class="dash-header">
+      <div class="header-right">
+        <button class="icon-btn" id="dashMenuToggle" aria-label="منو" onclick="toggleDashDrawer()">
+          <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <a class="brand-title" onclick="navigateToScreen('dashboard')">اودیسئوس</a>
+      </div>
+
+      <div class="header-center">
+        <div class="search-bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="dashSearchInput" placeholder="جستجوی پروژه‌ها، دپارتمان‌ها و..." oninput="renderDashboardProjects()">
+        </div>
+
+        <!-- سوییچ تغییر بین فضای عمومی (Off) و فضای شخصی (On) -->
+        <div class="workspace-toggle" id="workspaceToggleWrap" title="تغییر بین فضای عمومی و شخصی">
+          <svg viewBox="0 0 24 24" class="workspace-icon">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <label class="switch">
+            <input type="checkbox" id="personalWorkspaceSwitch" onchange="handleWorkspaceModeToggle(this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="header-left">
+        <div class="profile-group" id="dashProfileWrap">
+          <button class="icon-btn" id="dashThemeToggle" aria-label="تغییر تم" onclick="toggleGlobalTheme()">
+            <!-- آیکون ماه/خورشید توسط JS تنظیم می‌شود -->
+          </button>
+          <div class="user-avatar" id="dashUserAvatar" onclick="toggleDashProfileDropdown()">A</div>
+
+          <!-- منوی کشویی پروفایل در داشبورد -->
+          <div class="header-dropdown-menu" id="dashProfileDropdown">
+            <div style="padding:10px 16px; border-bottom:1px solid var(--border-color);">
+              <div style="font-weight:700;" id="dashDropName">Aylin</div>
+              <div style="font-size:12px; color:var(--text-muted);" id="dashDropRole">مدیر پروژه</div>
+            </div>
+            <div class="dropdown-item" onclick="openUserProfileModal()">
+              <i class="fa-solid fa-id-card"></i>
+              <span>پروفایل، مهارت‌ها و اهداف</span>
+            </div>
+            <div class="dropdown-item" onclick="openOrgDeptModal()">
+              <i class="fa-solid fa-building-user"></i>
+              <span>سازمان و دپارتمان‌ها</span>
+            </div>
+            <div class="dropdown-item" onclick="openNotificationsModal()">
+              <i class="fa-regular fa-bell"></i>
+              <span>نوتیفیکیشن‌ها</span>
+            </div>
+            <div class="dropdown-item danger" onclick="logoutToLoginScreen()">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>خروج از حساب</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- منوی کشویی همبرگری داشبورد (Drawer) -->
+    <div class="sidebar-overlay" id="dashSidebarOverlay" onclick="toggleDashDrawer(false)"></div>
+    <aside class="dash-drawer-sidebar" id="dashDrawerSidebar">
+      <div class="sidebar-header">
+        <span class="brand-title">اودیسئوس</span>
+        <button class="icon-btn" onclick="toggleDashDrawer(false)">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <ul class="sidebar-menu">
+        <li>
+          <a onclick="toggleDashDrawer(false); openNotificationsModal();">
+            <span class="sidebar-menu-left">
+              <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+              نوتیفیکیشن‌ها
+            </span>
+            <span class="badge-pill" id="drawerNotifBadge">۳</span>
+          </a>
+        </li>
+        <li>
+          <a onclick="toggleDashDrawer(false); openTimelineModal();">
+            <span class="sidebar-menu-left">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              تایم‌لاین فعالیت‌ها
+            </span>
+          </a>
+        </li>
+        <li>
+          <a onclick="toggleDashDrawer(false); openUserProfileModal();">
+            <span class="sidebar-menu-left">
+              <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              پروفایل مهارتی و برنامه کاری
+            </span>
+          </a>
+        </li>
+        <li>
+          <a onclick="toggleDashDrawer(false); openOrgDeptModal();">
+            <span class="sidebar-menu-left">
+              <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              دپارتمان‌ها و اهداف سازمان
+            </span>
+          </a>
+        </li>
+        <li style="margin-top: auto; border-top: 1px solid var(--border-color); padding-top: 10px;">
+          <a onclick="toggleDashDrawer(false); enterProjectWorkspace(state.activeProjectId, 'settings');">
+            <span class="sidebar-menu-left">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              تنظیمات جامع سیستم
+            </span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- بدنه اصلی داشبورد -->
+    <main class="dash-main">
+      <div class="page-header">
+        <h1 class="welcome-title" id="dashWelcomeTitle">به اودیسئوس خوش آمدید</h1>
+
+        <!-- کارت خوش‌آمدگویی ستاره‌دار (فقط در حالت عمومی نمایش داده می‌شود) -->
+        <div class="task-card welcome-card" id="dashWelcomeCard" onclick="enterProjectWorkspace('proj-1')">
+          <div class="task-header">
+            <span class="task-title">به اودیسئوس خوش آمدید</span>
+            <button class="icon-btn" style="padding:0;" onclick="toggleWelcomeStar(event)" title="افزودن به علاقه‌مندی‌ها">
+              <svg id="welcomeStarSvg" width="18" height="18" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            </button>
+          </div>
+          <div style="font-size:13px; color:var(--text-muted);">کلیک کنید تا وارد بورد فضای کاری پروژه شوید</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2 id="dashSectionTitle">
+          <!-- آیکون و عنوان بر اساس حالت عمومی/شخصی توسط JS رندر می‌شود -->
+        </h2>
+        <span style="font-size:13px; color:var(--text-muted);" id="dashProjectsCountLabel"></span>
+      </div>
+
+      <!-- گرید کارت‌های پروژه + کارت خط‌چین ایجاد پروژه -->
+      <div class="task-grid" id="dashProjectsGrid"></div>
+    </main>
+  </section>
+
+  <!-- =========================================================================
+       بخش ۳: ظرف فضای کاری پروژه (Project Workspace Shell - تکمیل در فاز ۲ و ۳)
+       ========================================================================= -->
+  <section id="screen-workspace" class="spa-screen">
+    <!-- در فاز ۲ و ۳، کل کدهای بورد کانبان، مودال تسک پیشرفته، پنل AI Agent و Analytics اینجا قرار می‌گیرد -->
+    <header class="dash-header">
+      <div class="header-right">
+        <button class="btn-secondary" onclick="navigateToScreen('dashboard')">
+          <i class="fa-solid fa-arrow-right"></i> بازگشت به داشبورد
+        </button>
+        <span class="brand-title" id="wsHeaderProjTitle" style="margin-right:8px;">پروژه Odysseus</span>
+      </div>
+      <div class="header-left">
+        <span class="badge-pill" id="wsHeaderDeptBadge">دپارتمان فنی</span>
+      </div>
+    </header>
+    <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px; text-align:center; gap:16px;">
+      <div class="success-icon-box" style="width:64px; height:64px;">
+        <i class="fa-solid fa-layer-group" style="font-size:28px;"></i>
+      </div>
+      <h2 style="color:var(--dark-green); font-size:24px;">فضای کاری پروژه فعال شد</h2>
+      <p style="color:var(--text-muted); max-width:520px; line-height:1.7;">
+        شما وارد پروژه <b id="wsPlaceholderProjName" style="color:var(--text-main);"></b> شدید. در <b>بخش دوم</b>، بورد کانبان تو در تو، مودال تسک پیشرفته (وابستگی تسک‌ها، پیچیدگی و تایید مدیر) و پنل اختصاصی <b>AI Agent</b> در این قسمت جایگذاری می‌شوند.
+      </p>
+      <button class="btn-primary" onclick="navigateToScreen('dashboard')">بازگشت به داشبورد پروژه‌ها</button>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       مودال ۱: ایجاد پروژه جدید در داشبورد (عمومی و شخصی)
+       ========================================================================= -->
+  <div class="modal-overlay" id="createProjectModal" onclick="if(event.target===this) closeCreateProjectModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="createProjModalTitle">ایجاد پروژه جدید</h3>
+        <button class="icon-btn" onclick="closeCreateProjectModal()" style="padding:4px;">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label>عنوان پروژه</label>
+          <input type="text" id="newDashProjTitle" class="modal-input" placeholder="عنوان پروژه..." onkeydown="if(event.key==='Enter') submitCreateDashboardProject()">
+        </div>
+
+        <div class="form-group">
+          <label id="createProjOrgLabel">سازمان / دپارتمان</label>
+          <select id="newDashProjDept" class="modal-select"></select>
+        </div>
+
+        <div class="form-group">
+          <label>هدف کلیدی پروژه (مرتبط با اهداف سازمان)</label>
+          <input type="text" id="newDashProjGoal" class="modal-input" placeholder="مثلاً: افزایش سرعت تحویل تسک‌های اسپرینت به میزان ۳۰٪">
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-primary" onclick="submitCreateDashboardProject()">بساز</button>
+
+        <div class="modal-footer-actions">
+          <button class="icon-btn" title="راهنما" onclick="alert('پروژه‌های شخصی فقط برای شما قابل مشاهده هستند و پروژه‌های عمومی در اختیار اعضای دپارتمان قرار می‌گیرند.')">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          </button>
+          <button class="btn-secondary" onclick="loadSampleProjectTemplate()">
+            بارگذاری قالب نمونه
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       مودال ۲: پروفایل کامل کاربر، مهارت‌ها، اهداف و برنامه کاری (To-Be User Management)
+       ========================================================================= -->
+  <div class="modal-overlay" id="userProfileModal" onclick="if(event.target===this) closeUserProfileModal()">
+    <div class="modal-card wide-modal">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-user-check"></i> پروفایل جامع، مهارت‌ها و برنامه کاری</h3>
+        <button class="icon-btn" onclick="closeUserProfileModal()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+          <div class="form-group">
+            <label>نام و نام خانوادگی</label>
+            <input type="text" id="profNameInput" class="modal-input">
+          </div>
+          <div class="form-group">
+            <label>ایمیل سازمانی</label>
+            <input type="email" id="profEmailInput" class="modal-input" dir="auto">
+          </div>
+          <div class="form-group">
+            <label>نقش سازمانی (Role)</label>
+            <select id="profRoleSelect" class="modal-select">
+              <option value="مدیر پروژه">مدیر پروژه (Manager)</option>
+              <option value="مالک محصول">مالک محصول (Owner)</option>
+              <option value="توسعه‌دهنده ارشد">توسعه‌دهنده ارشد</option>
+              <option value="طراح UI/UX">طراح UI/UX</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>دپارتمان</label>
+            <select id="profDeptSelect" class="modal-select"></select>
+          </div>
+          <div class="form-group">
+            <label>سطح دانش تخصصی (Knowledge Level)</label>
+            <select id="profKnowledgeSelect" class="modal-select">
+              <option value="Senior / ارشد">Senior / ارشد</option>
+              <option value="Mid-Level / میانی">Mid-Level / میانی</option>
+              <option value="Junior / جونیور">Junior / جونیور</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>ظرفیت زمانی روزانه (ساعت در روز)</label>
+            <input type="number" id="profAvailableHours" class="modal-input" min="1" max="16">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>مهارت‌های تخصصی (Skills - مورد استفاده توسط AI Agent برای تخصیص تسک)</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="newSkillInput" class="modal-input" placeholder="مهارت جدید (مثلاً: FastAPI، طراحی رابط کاربری، تحلیل داده)..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addUserSkill();}">
+            <button type="button" class="btn-primary" onclick="addUserSkill()">افزودن</button>
+          </div>
+          <div class="skills-tags-wrap" id="userSkillsTags"></div>
+        </div>
+
+        <div class="form-group">
+          <label>اهداف فردی و برنامه کاری (Goals & Work Habits)</label>
+          <textarea id="profGoalsInput" class="modal-textarea" rows="2" placeholder="اهداف فصلی و بازه زمانی تمرکز عمیق..."></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeUserProfileModal()">انصراف</button>
+        <button class="btn-primary" onclick="saveFullUserProfile()">ذخیره پروفایل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       مودال ۳: مدیریت دپارتمان‌ها و اهداف سازمان (To-Be Organization & Department)
+       ========================================================================= -->
+  <div class="modal-overlay" id="orgDeptModal" onclick="if(event.target===this) closeOrgDeptModal()">
+    <div class="modal-card wide-modal">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-sitemap"></i> مدیریت سازمان، دپارتمان‌ها و اهداف کلان</h3>
+        <button class="icon-btn" onclick="closeOrgDeptModal()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label>نام سازمان</label>
+            <input type="text" id="orgNameModalInput" class="modal-input">
+          </div>
+          <div class="form-group">
+            <label>هدف استراتژیک سازمان</label>
+            <input type="text" id="orgGoalModalInput" class="modal-input">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:8px;">
+          <label>افزودن دپارتمان جدید به ساختار سازمان</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="newDeptNameInput" class="modal-input" placeholder="نام دپارتمان (مثلاً: دپارتمان هوش مصنوعی)...">
+            <input type="text" id="newDeptHeadInput" class="modal-input" style="max-width:180px;" placeholder="مدیر دپارتمان...">
+            <button class="btn-primary" onclick="addDepartmentFromModal()">افزودن</button>
+          </div>
+        </div>
+
+        <div id="orgDepartmentsList" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeOrgDeptModal()">بستن</button>
+        <button class="btn-primary" onclick="saveOrgModalSettings()">ذخیره اطلاعات سازمان</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       مودال ۴: مرکز نوتیفیکیشن‌ها و تایم‌لاین (Drawer Modals)
+       ========================================================================= -->
+  <div class="modal-overlay" id="notificationsModal" onclick="if(event.target===this) this.classList.remove('active')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-regular fa-bell"></i> نوتیفیکیشن‌های سیستم</h3>
+        <button class="btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="clearAllNotifications()">پاک کردن همه</button>
+      </div>
+      <div class="modal-body" id="notificationsListBody"></div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button class="btn-primary" onclick="document.getElementById('notificationsModal').classList.remove('active')">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="timelineModal" onclick="if(event.target===this) this.classList.remove('active')">
+    <div class="modal-card wide-modal">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-clock-rotate-left"></i> تایم‌لاین فعالیت‌ها و تصمیمات هوش مصنوعی</h3>
+        <button class="icon-btn" onclick="document.getElementById('timelineModal').classList.remove('active')">×</button>
+      </div>
+      <div class="modal-body" id="timelineListBody"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       ویجت شناور سراسری «تماس با ما» (Draggable AI Support Chat)
+       ========================================================================= -->
+  <button class="floating-chat-btn" id="aiFabBtn" title="تماس با ما و پشتیبانی هوشمند (قابل جابجایی)">
+    <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+  </button>
+
+  <div class="ai-chat-widget" id="aiChatWidget">
+    <div class="ai-widget-header" id="aiWidgetHeader" title="برای جابجایی پنجره بکشید">
+      <span>
+        <i class="fa-solid fa-grip-vertical" style="opacity:0.75; margin-left:6px; font-size:12px;"></i>
+        <i class="fa-solid fa-robot" style="margin-left:6px;"></i>
+        تماس با ما (پشتیبانی اودیسئوس)
+      </span>
+      <button style="color:#fff; font-size:18px; width:24px; height:24px; display:grid; place-items:center;" onclick="toggleAiChatWidget(false)">×</button>
+    </div>
+    <div class="ai-widget-messages" id="aiWidgetMessages">
+      <div class="ai-msg bot">مشکل، سوال یا درخواست خود را مطرح کنید؛ دستیار هوشمند اودیسئوس در تمامی صفحات همراه شماست...</div>
+    </div>
+    <div class="ai-widget-footer">
+      <input type="text" id="aiWidgetInput" class="modal-input" placeholder="پیام خود را بنویسید..." onkeydown="if(event.key==='Enter') sendAiWidgetMessage()">
+      <button class="btn-primary" style="padding:8px 14px;" onclick="sendAiWidgetMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       اسکریپت جامع مدیریت State و منطق فاز اول
+       ========================================================================= -->
+  <script>
+    const STORAGE_KEY = 'odysseus_enterprise_spa_v1';
+
+    const MOON_SVG = '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+    const SUN_SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
+
+    const defaultState = {
+      isAuthenticated: false,
+      currentScreen: 'auth', // 'auth' | 'dashboard' | 'workspace'
+      theme: 'light',
+      isPersonalWorkspace: false,
+      welcomeStarred: false,
+      aiFabPos: null,
+
+      // ۱. اطلاعات کاربر و پروفایل مهارتی (To-Be User Management)
+      user: {
+        id: 'u-1',
+        name: 'Aylin',
+        email: 'aylin@odysseus.ir',
+        role: 'مدیر پروژه',
+        department: 'تیم فنی و مهندسی',
+        knowledgeLevel: 'Senior / ارشد',
+        availableHours: 7,
+        skills: ['Python', 'FastAPI', 'مدیریت محصول', 'طراحی سیستم', 'AI Prompting'],
+        goals: 'تحویل نسخه اول پلتفرم SaaS اودیسئوس و بهینه‌سازی تخصیص تسک‌ها با هوش مصنوعی'
+      },
+
+      // ۲. اطلاعات سازمان و دپارتمان‌ها (To-Be Organization & Department)
+      organization: {
+        name: 'سازمان فناوری اودیسئوس',
+        goal: 'هوشمندسازی عملیات و افزایش ۴۰ درصدی بهره‌وری تیم‌های چابک',
+        categories: ['توسعه محصول', 'زیرساخت و بک‌اند', 'طراحی تجربه کاربری', 'مارکتینگ']
+      },
+
+      departments: [
+        { id: 'dept-tech', name: 'تیم فنی و مهندسی', head: 'Aylin', membersCount: 6 },
+        { id: 'dept-design', name: 'تیم طراحی محصول', head: 'نیکا رحیمی', membersCount: 4 },
+        { id: 'dept-ai', name: 'دپارتمان هوش مصنوعی', head: 'آرمان محمدی', membersCount: 3 }
+      ],
+
+      // ۳. نقش‌ها و مجوزهای دسترسی (To-Be Role & RBAC)
+      roles: [
+        { id: 'role-owner', title: 'مالک (Owner)', goal: 'نظارت کلان بر سازمان و تایید نهایی', permissions: ['create_project', 'approve_task', 'manage_roles', 'run_ai_agent', 'export_data'] },
+        { id: 'role-manager', title: 'مدیر پروژه (Manager)', goal: 'مدیریت اسپرینت‌ها و تایید تسک‌ها', permissions: ['create_project', 'approve_task', 'run_ai_agent', 'export_data'] },
+        { id: 'role-member', title: 'کارشناس (Member)', goal: 'اجرای تسک‌ها و ثبت زمان کاری', permissions: ['run_ai_agent'] }
+      ],
+
+      // ۴. پروژه‌های عمومی و شخصی
+      activeProjectId: 'proj-1',
+      projects: [
+        {
+          id: 'proj-1',
+          title: 'پلتفرم جامع اودیسئوس (Core)',
+          scope: 'public',
+          department: 'تیم فنی و مهندسی',
+          goal: 'پیاده‌سازی کامل فرانت‌اند و اتصال به بک‌اند FastAPI',
+          badge: 'فنی و مهندسی'
+        },
+        {
+          id: 'proj-2',
+          title: 'بازطراحی سیستم دیزاین (UI Kit)',
+          scope: 'public',
+          department: 'تیم طراحی محصول',
+          goal: 'یکپارچه‌سازی تم سبز و طلایی در تمام صفحات',
+          badge: 'تیم طراحی'
+        },
+        {
+          id: 'proj-3',
+          title: 'برنامه‌ریزی مطالعه آلمانی و تسک‌های فردی',
+          scope: 'personal',
+          department: 'شخصی',
+          goal: 'مرور روزانه دروس و تمرین مکالمه',
+          badge: 'خصوصی'
+        }
+      ],
+
+      // ۵. نوتیفیکیشن‌ها و تایم‌لاین
+      notifications: [
+        { id: 'n-1', text: 'هسته هوش مصنوعی Odysseus Core برای پروژه اصلی فعال شد.', time: '۱۰ دقیقه پیش' },
+        { id: 'n-2', text: 'آرمان محمدی تسک «طراحی مدل‌های SQLAlchemy» را به حالت انجام‌شده منتقل کرد.', time: '۱ ساعت پیش' },
+        { id: 'n-3', text: 'یادآوری: جلسه بررسی نقشه راه فاز دوم فردا ساعت ۱۱:۰۰.', time: 'دیروز' }
+      ],
+
+      timeline: [
+        { time: 'امروز - ۱۲:۴۰', actor: 'Odysseus AI', action: 'پیشنهاد تخصیص تسک «پیاده‌سازی JWT» به آرمان محمدی با اطمینان ۹۴٪ ثبت شد.' },
+        { time: 'امروز - ۱۰:۱۵', actor: 'Aylin', action: 'پروژه «پلتفرم جامع اودیسئوس» در دپارتمان فنی به‌روزرسانی شد.' },
+        { time: 'دیروز - ۱۶:۲۰', actor: 'نیکا رحیمی', action: 'پالت رنگی سبز (#7bb661) و طلایی (#b59a53) نهایی شد.' }
+      ],
+
+      // ۶. تاریخچه اجرای AI Agent (برای استفاده در فاز ۲ و ۳)
+      aiAgentRuns: [
+        {
+          id: 'ai-101',
+          taskTitle: 'پیاده‌سازی احراز هویت JWT در FastAPI',
+          suggestedAssignee: 'آرمان محمدی',
+          confidence: 94,
+          complexity: 'متوسط (۵ امتیاز)',
+          estimatedHours: '۶ ساعت',
+          reasoning: 'تطابق بالا با مهارت‌های Python و امنیت بک‌اند و داشتن ۶ ساعت زمان آزاد.'
+        }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return { ...JSON.parse(JSON.stringify(defaultState)), ...JSON.parse(saved) };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function toFaNum(num) {
+      return String(num).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // ================= مدیریت تم روشن / تاریک =================
+    function applyGlobalTheme() {
+      const dashBtn = document.getElementById('dashThemeToggle');
+      if (state.theme === 'dark') {
+        document.body.setAttribute('data-theme', 'dark');
+        if (dashBtn) dashBtn.innerHTML = SUN_SVG;
+      } else {
+        document.body.removeAttribute('data-theme');
+        if (dashBtn) dashBtn.innerHTML = MOON_SVG;
+      }
+    }
+
+    function toggleGlobalTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyGlobalTheme();
+    }
+
+    // ================= مسیریابی بین صفحات اصلی (Auth / Dashboard / Workspace) =================
+    function navigateToScreen(screenName) {
+      state.currentScreen = screenName;
+      document.querySelectorAll('.spa-screen').forEach(el => el.classList.remove('active-screen'));
+      const target = document.getElementById(`screen-${screenName}`);
+      if (target) target.classList.add('active-screen');
+
+      if (screenName === 'dashboard') {
+        renderDashboardView();
+      }
+      saveState();
+    }
+
+    // ================= منطق صفحات احراز هویت =================
+    function switchAuthCard(cardKey) {
+      document.querySelectorAll('.auth-card').forEach(el => el.classList.remove('active-auth-card'));
+      const map = {
+        'login': 'auth-card-login',
+        'forgot': 'auth-card-forgot',
+        'forgot-success': 'auth-card-forgot-success',
+        'register': 'auth-card-register'
+      };
+      const target = document.getElementById(map[cardKey]);
+      if (target) target.classList.add('active-auth-card');
+    }
+
+    // ۱. فرم لاگین
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const usernameVal = document.getElementById('loginUsername').value.trim();
+      const btn = document.getElementById('loginSubmitBtn');
+      const origText = btn.innerText;
+
+      btn.innerText = 'در حال ورود...';
+      btn.style.opacity = '0.8';
+      btn.style.pointerEvents = 'none';
+
+      setTimeout(() => {
+        btn.innerText = origText;
+        btn.style.opacity = '1';
+        btn.style.pointerEvents = 'auto';
+
+        if (usernameVal) {
+          state.user.name = usernameVal.includes('@') ? usernameVal.split('@')[0] : usernameVal;
+        }
+        state.isAuthenticated = true;
+        state.timeline.unshift({
+          time: 'اکنون',
+          actor: state.user.name,
+          action: 'ورود موفق به حساب کاربری در پلتفرم اودیسئوس.'
+        });
+        saveState();
+        navigateToScreen('dashboard');
+      }, 600);
+    });
+
+    function handleGoogleLogin() {
+      state.user.name = 'Aylin';
+      state.user.email = 'aylin.google@odysseus.ir';
+      state.isAuthenticated = true;
+      saveState();
+      navigateToScreen('dashboard');
+    }
+
+    // ۲. فرم فراموشی رمز عبور -> هدایت به کارت تایید پردازش (Forget password 2)
+    document.getElementById('resetForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('resetSubmitBtn');
+      const origText = btn.innerText;
+      btn.innerText = 'در حال ارسال...';
+      btn.style.opacity = '0.8';
+
+      setTimeout(() => {
+        btn.innerText = origText;
+        btn.style.opacity = '1';
+        switchAuthCard('forgot-success');
+      }, 700);
+    });
+
+    // ۳. فرم ثبت‌نام حساب جدید
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const role = document.getElementById('regRole').value;
+
+      if (name) state.user.name = name;
+      if (email) state.user.email = email;
+      state.user.role = role;
+      state.isAuthenticated = true;
+      state.timeline.unshift({
+        time: 'اکنون',
+        actor: state.user.name,
+        action: `ایجاد حساب کاربری جدید با نقش «${role}».`
+      });
+      saveState();
+      navigateToScreen('dashboard');
+    });
+
+    function logoutToLoginScreen() {
+      document.getElementById('dashProfileDropdown').classList.remove('show');
+      state.isAuthenticated = false;
+      saveState();
+      switchAuthCard('login');
+      navigateToScreen('auth');
+    }
+
+    // ================= منطق داشبورد دوحالته (عمومی و شخصی) =================
+    function toggleDashDrawer(force) {
+      const drawer = document.getElementById('dashDrawerSidebar');
+      const overlay = document.getElementById('dashSidebarOverlay');
+      const isAct = typeof force === 'boolean' ? force : !drawer.classList.contains('active');
+      drawer.classList.toggle('active', isAct);
+      overlay.classList.toggle('active', isAct);
+    }
+
+    function toggleDashProfileDropdown() {
+      document.getElementById('dashProfileDropdown').classList.toggle('show');
+    }
+
+    function handleWorkspaceModeToggle(isPersonal) {
+      state.isPersonalWorkspace = isPersonal;
+      saveState();
+      renderDashboardView();
+    }
+
+    function toggleWelcomeStar(e) {
+      e.stopPropagation();
+      state.welcomeStarred = !state.welcomeStarred;
+      saveState();
+      renderDashboardView();
+    }
+
+    function renderDashboardView() {
+      // هدر و آواتار
+      const initial = (state.user.name || 'A')[0].toUpperCase();
+      document.getElementById('dashUserAvatar').textContent = initial;
+      document.getElementById('dashDropName').textContent = state.user.name;
+      document.getElementById('dashDropRole').textContent = `${state.user.role} | ${state.user.department}`;
+      document.getElementById('drawerNotifBadge').textContent = toFaNum(state.notifications.length);
+
+      // وضعیت سوییچ شخصی/عمومی
+      const sw = document.getElementById('personalWorkspaceSwitch');
+      const wrap = document.getElementById('workspaceToggleWrap');
+      sw.checked = !!state.isPersonalWorkspace;
+      wrap.classList.toggle('active', !!state.isPersonalWorkspace);
+      wrap.title = state.isPersonalWorkspace ? 'بازگشت به فضای عمومی' : 'ورود به فضای شخصی';
+
+      // تیتر و کارت خوش‌آمدگویی
+      const welcomeTitle = document.getElementById('dashWelcomeTitle');
+      const welcomeCard = document.getElementById('dashWelcomeCard');
+      const sectionTitle = document.getElementById('dashSectionTitle');
+      const starSvg = document.getElementById('welcomeStarSvg');
+
+      if (starSvg) {
+        starSvg.style.fill = state.welcomeStarred ? 'var(--gold-accent)' : 'none';
+        starSvg.style.stroke = state.welcomeStarred ? 'var(--gold-accent)' : 'currentColor';
+      }
+
+      if (state.isPersonalWorkspace) {
+        welcomeTitle.textContent = 'فضای شخصی شما';
+        welcomeCard.style.display = 'none';
+        sectionTitle.innerHTML = `
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          پروژه‌های شخصی
+        `;
+      } else {
+        welcomeTitle.textContent = `به اودیسئوس خوش آمدید، ${state.user.name}`;
+        welcomeCard.style.display = 'flex';
+        sectionTitle.innerHTML = `
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          پروژه‌های عمومی سازمان (${escapeHtml(state.organization.name)})
+        `;
+      }
+
+      renderDashboardProjects();
+    }
+
+    function renderDashboardProjects() {
+      const grid = document.getElementById('dashProjectsGrid');
+      const query = (document.getElementById('dashSearchInput').value || '').trim().toLowerCase();
+      const targetScope = state.isPersonalWorkspace ? 'personal' : 'public';
+
+      const filtered = state.projects.filter(p => {
+        if (p.scope !== targetScope) return false;
+        if (!query) return true;
+        return p.title.toLowerCase().includes(query) ||
+               (p.department || '').toLowerCase().includes(query) ||
+               (p.goal || '').toLowerCase().includes(query);
+      });
+
+      document.getElementById('dashProjectsCountLabel').textContent = `${toFaNum(filtered.length)} پروژه فعال`;
+
+      const cardsHtml = filtered.map(p => `
+        <div class="task-card" onclick="enterProjectWorkspace('${p.id}')">
+          <div class="task-header">
+            <span class="task-title">${escapeHtml(p.title)}</span>
+            <button class="corner-close-btn" title="حذف پروژه" onclick="deleteDashboardProject(event, '${p.id}')">×</button>
+          </div>
+          <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">
+            ${escapeHtml(p.goal || 'فضای کاری هوشمند پروژه')}
+          </p>
+          <div class="task-meta">
+            <span class="task-badge">${escapeHtml(p.badge || p.department)}</span>
+            <div class="user-avatar" style="width:28px; height:28px; font-size:12px;">${(state.user.name || 'A')[0]}</div>
+          </div>
+        </div>
+      `).join('');
+
+      // کارت خط‌چین ایجاد پروژه جدید (منطبق با حالت شخصی یا عمومی)
+      const createCardTitle = state.isPersonalWorkspace ? 'ایجاد پروژه شخصی جدید' : 'ایجاد پروژه / تسک جدید';
+      const createCardBadge = state.isPersonalWorkspace ? 'خصوصی' : 'سازمانی';
+
+      const createCardHtml = `
+        <div class="task-card create-task-card" onclick="openCreateProjectModal()">
+          <div style="display: flex; flex-direction: column; height: 100%; justify-content: center; gap: 16px;">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--primary-green); font-weight: 700; font-size: 16px;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              ${createCardTitle}
+            </div>
+            <div class="task-meta" style="margin-top: 10px; border-top: 1px dashed var(--border-color); padding-top: 16px; opacity: 0.9;">
+              <span class="task-badge">${createCardBadge}</span>
+              <div class="user-avatar" style="width:28px; height:28px; font-size:16px; background-color:var(--gold-accent);">+</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      grid.innerHTML = cardsHtml + createCardHtml;
+    }
+
+    // مودال ایجاد پروژه در داشبورد
+    function openCreateProjectModal() {
+      const modal = document.getElementById('createProjectModal');
+      const titleEl = document.getElementById('createProjModalTitle');
+      const deptSelect = document.getElementById('newDashProjDept');
+
+      document.getElementById('newDashProjTitle').value = '';
+      document.getElementById('newDashProjGoal').value = '';
+
+      if (state.isPersonalWorkspace) {
+        titleEl.textContent = 'ایجاد پروژه شخصی جدید';
+        deptSelect.innerHTML = `<option value="شخصی">شخصی (فقط برای خودم)</option>`;
+      } else {
+        titleEl.textContent = 'ایجاد پروژه سازمانی جدید';
+        deptSelect.innerHTML = state.departments.map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}</option>`).join('') +
+                               `<option value="شخصی">شخصی</option>`;
+      }
+
+      modal.classList.add('active');
+      setTimeout(() => document.getElementById('newDashProjTitle').focus(), 100);
+    }
+
+    function closeCreateProjectModal() {
+      document.getElementById('createProjectModal').classList.remove('active');
+    }
+
+    function loadSampleProjectTemplate() {
+      document.getElementById('newDashProjTitle').value = state.isPersonalWorkspace
+        ? 'برنامه توسعه مهارت‌های مهندسی AI'
+        : 'اسپرینت توسعه ماژول هوش مصنوعی اودیسئوس';
+      document.getElementById('newDashProjGoal').value = 'پیاده‌سازی کامل پایپ‌لاین پیشنهاد خودکار تسک‌ها';
+    }
+
+    function submitCreateDashboardProject() {
+      const titleInp = document.getElementById('newDashProjTitle');
+      const title = titleInp.value.trim();
+      if (!title) return titleInp.focus();
+
+      const dept = document.getElementById('newDashProjDept').value;
+      const goal = document.getElementById('newDashProjGoal').value.trim();
+      const isPers = state.isPersonalWorkspace || dept === 'شخصی';
+
+      const newProj = {
+        id: 'proj-' + Date.now(),
+        title,
+        scope: isPers ? 'personal' : 'public',
+        department: dept,
+        goal: goal || 'پروژه تعریف‌شده در فضای کاری اودیسئوس',
+        badge: isPers ? 'خصوصی' : dept
+      };
+
+      state.projects.push(newProj);
+      state.timeline.unshift({
+        time: 'اکنون',
+        actor: state.user.name,
+        action: `پروژه جدید «${title}» در بخش ${newProj.badge} ایجاد شد.`
+      });
+
+      saveState();
+      closeCreateProjectModal();
+      renderDashboardView();
+    }
+
+    function deleteDashboardProject(e, projId) {
+      e.stopPropagation();
+      state.projects = state.projects.filter(p => p.id !== projId);
+      saveState();
+      renderDashboardView();
+    }
+
+    // ورود به فضای کاری پروژه (Project Workspace)
+    function enterProjectWorkspace(projId) {
+      const proj = state.projects.find(p => p.id === projId) || state.projects[0];
+      if (!proj) return;
+      state.activeProjectId = proj.id;
+      document.getElementById('wsHeaderProjTitle').textContent = proj.title;
+      document.getElementById('wsHeaderDeptBadge').textContent = proj.badge || proj.department;
+      document.getElementById('wsPlaceholderProjName').textContent = proj.title;
+      navigateToScreen('workspace');
+    }
+
+    // ================= مودال پروفایل مهارتی کاربر (User Management) =================
+    function openUserProfileModal() {
+      document.getElementById('dashProfileDropdown').classList.remove('show');
+      document.getElementById('profNameInput').value = state.user.name;
+      document.getElementById('profEmailInput').value = state.user.email;
+      document.getElementById('profRoleSelect').value = state.user.role;
+      document.getElementById('profKnowledgeSelect').value = state.user.knowledgeLevel || 'Senior / ارشد';
+      document.getElementById('profAvailableHours').value = state.user.availableHours || 7;
+      document.getElementById('profGoalsInput').value = state.user.goals || '';
+
+      const deptSel = document.getElementById('profDeptSelect');
+      deptSel.innerHTML = state.departments.map(d =>
+        `<option value="${escapeHtml(d.name)}" ${d.name === state.user.department ? 'selected' : ''}>${escapeHtml(d.name)}</option>`
+      ).join('');
+
+      renderUserSkillsChips();
+      document.getElementById('userProfileModal').classList.add('active');
+    }
+
+    function closeUserProfileModal() {
+      document.getElementById('userProfileModal').classList.remove('active');
+    }
+
+    function renderUserSkillsChips() {
+      const wrap = document.getElementById('userSkillsTags');
+      wrap.innerHTML = (state.user.skills || []).map((sk, idx) => `
+        <span class="skill-chip">
+          ${escapeHtml(sk)}
+          <button type="button" onclick="removeUserSkill(${idx})">×</button>
+        </span>
+      `).join('');
+    }
+
+    function addUserSkill() {
+      const inp = document.getElementById('newSkillInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      state.user.skills = state.user.skills || [];
+      if (!state.user.skills.includes(val)) {
+        state.user.skills.push(val);
+      }
+      inp.value = '';
+      renderUserSkillsChips();
+    }
+
+    function removeUserSkill(idx) {
+      state.user.skills.splice(idx, 1);
+      renderUserSkillsChips();
+    }
+
+    function saveFullUserProfile() {
+      state.user.name = document.getElementById('profNameInput').value.trim() || state.user.name;
+      state.user.email = document.getElementById('profEmailInput').value.trim() || state.user.email;
+      state.user.role = document.getElementById('profRoleSelect').value;
+      state.user.department = document.getElementById('profDeptSelect').value;
+      state.user.knowledgeLevel = document.getElementById('profKnowledgeSelect').value;
+      state.user.availableHours = Number(document.getElementById('profAvailableHours').value) || 7;
+      state.user.goals = document.getElementById('profGoalsInput').value.trim();
+
+      saveState();
+      closeUserProfileModal();
+      renderDashboardView();
+    }
+
+    // ================= مودال سازمان و دپارتمان‌ها (Organization & Departments) =================
+    function openOrgDeptModal() {
+      document.getElementById('dashProfileDropdown').classList.remove('show');
+      document.getElementById('orgNameModalInput').value = state.organization.name;
+      document.getElementById('orgGoalModalInput').value = state.organization.goal;
+      renderDepartmentsModalList();
+      document.getElementById('orgDeptModal').classList.add('active');
+    }
+
+    function closeOrgDeptModal() {
+      document.getElementById('orgDeptModal').classList.remove('active');
+    }
+
+    function renderDepartmentsModalList() {
+      const box = document.getElementById('orgDepartmentsList');
+      box.innerHTML = state.departments.map((d, idx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:var(--bg-body); border:1px solid var(--border-color); border-radius:var(--radius-md);">
+          <div>
+            <div style="font-weight:700; color:var(--dark-green);">${escapeHtml(d.name)}</div>
+            <div style="font-size:12px; color:var(--text-muted);">مدیر دپارتمان: ${escapeHtml(d.head)} | تعداد اعضا: ${toFaNum(d.membersCount)} نفر</div>
+          </div>
+          ${state.departments.length > 1 ? `<button class="corner-close-btn" onclick="removeDepartment(${idx})">×</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function addDepartmentFromModal() {
+      const nameInp = document.getElementById('newDeptNameInput');
+      const headInp = document.getElementById('newDeptHeadInput');
+      const name = nameInp.value.trim();
+      if (!name) return nameInp.focus();
+
+      state.departments.push({
+        id: 'dept-' + Date.now(),
+        name,
+        head: headInp.value.trim() || state.user.name,
+        membersCount: 1
+      });
+      nameInp.value = '';
+      headInp.value = '';
+      saveState();
+      renderDepartmentsModalList();
+    }
+
+    function removeDepartment(idx) {
+      if (state.departments.length <= 1) return;
+      state.departments.splice(idx, 1);
+      saveState();
+      renderDepartmentsModalList();
+    }
+
+    function saveOrgModalSettings() {
+      state.organization.name = document.getElementById('orgNameModalInput').value.trim() || state.organization.name;
+      state.organization.goal = document.getElementById('orgGoalModalInput').value.trim() || state.organization.goal;
+      saveState();
+      closeOrgDeptModal();
+      renderDashboardView();
+    }
+
+    // ================= مودال‌های نوتیفیکیشن و تایم‌لاین =================
+    function openNotificationsModal() {
+      document.getElementById('dashProfileDropdown').classList.remove('show');
+      const body = document.getElementById('notificationsListBody');
+      if (!state.notifications.length) {
+        body.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:20px;">هیچ نوتیفیکیشن جدیدی وجود ندارد.</div>`;
+      } else {
+        body.innerHTML = state.notifications.map((n, idx) => `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:12px; background:var(--bg-body); border-radius:var(--radius-md); border-right:4px solid var(--primary-green);">
+            <div>
+              <div style="font-size:13.5px; line-height:1.5;">${escapeHtml(n.text)}</div>
+              <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">${escapeHtml(n.time)}</div>
+            </div>
+            <button class="corner-close-btn" onclick="state.notifications.splice(${idx},1); saveState(); openNotificationsModal(); renderDashboardView();">×</button>
+          </div>
+        `).join('');
+      }
+      document.getElementById('notificationsModal').classList.add('active');
+    }
+
+    function clearAllNotifications() {
+      state.notifications = [];
+      saveState();
+      openNotificationsModal();
+      renderDashboardView();
+    }
+
+    function openTimelineModal() {
+      const body = document.getElementById('timelineListBody');
+      body.innerHTML = state.timeline.map(item => `
+        <div style="display:flex; gap:12px; padding:10px 14px; border-right:3px solid var(--gold-accent); background:var(--bg-body); border-radius:var(--radius-md);">
+          <div style="flex:1;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+              <strong style="color:var(--dark-green);">${escapeHtml(item.actor)}</strong>
+              <span style="color:var(--text-muted);">${escapeHtml(item.time)}</span>
+            </div>
+            <div style="font-size:13.5px;">${escapeHtml(item.action)}</div>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('timelineModal').classList.add('active');
+    }
+
+    // ================= ویجت شناور سراسری «تماس با ما» (Draggable) =================
+    function toggleAiChatWidget(forceState) {
+      const w = document.getElementById('aiChatWidget');
+      const isShow = typeof forceState === 'boolean' ? forceState : !w.classList.contains('show');
+      w.classList.toggle('show', isShow);
+    }
+
+    function sendAiWidgetMessage() {
+      const inp = document.getElementById('aiWidgetInput');
+      const text = inp.value.trim();
+      if (!text) return;
+
+      const box = document.getElementById('aiWidgetMessages');
+      box.innerHTML += `<div class="ai-msg user">${escapeHtml(text)}</div>`;
+      inp.value = '';
+
+      setTimeout(() => {
+        box.innerHTML += `<div class="ai-msg bot">پیام شما توسط <b>Odysseus AI</b> دریافت شد. بر اساس مهارت‌های پروفایل شما (${escapeHtml((state.user.skills || []).slice(0,2).join('، '))})، پیشنهادهای بهینه در فضای کاری پروژه آماده است.</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 400);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function setupDraggableFloatingChat() {
+      const fab = document.getElementById('aiFabBtn');
+      const widget = document.getElementById('aiChatWidget');
+      const header = document.getElementById('aiWidgetHeader');
+
+      let dragging = false, moved = false, sx = 0, sy = 0, ol = 0, ot = 0;
+
+      fab.addEventListener('mousedown', e => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        dragging = true; moved = false;
+        const r = fab.getBoundingClientRect();
+        sx = e.clientX; sy = e.clientY; ol = r.left; ot = r.top;
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+        if (moved) {
+          fab.style.left = Math.max(10, Math.min(window.innerWidth - 66, ol + dx)) + 'px';
+          fab.style.top = Math.max(10, Math.min(window.innerHeight - 66, ot + dy)) + 'px';
+          fab.style.right = 'auto'; fab.style.bottom = 'auto';
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        dragging = false;
+        if (!moved) toggleAiChatWidget();
+      });
+
+      // درگ پنجره چت از هدر
+      let wDrag = false, wsx = 0, wsy = 0, wol = 0, wot = 0;
+      header.addEventListener('mousedown', e => {
+        if (e.target.closest('button')) return;
+        wDrag = true;
+        const r = widget.getBoundingClientRect();
+        wsx = e.clientX; wsy = e.clientY; wol = r.left; wot = r.top;
+      });
+      window.addEventListener('mousemove', e => {
+        if (!wDrag) return;
+        widget.style.left = Math.max(10, Math.min(window.innerWidth - 355, wol + (e.clientX - wsx))) + 'px';
+        widget.style.top = Math.max(10, Math.min(window.innerHeight - 440, wot + (e.clientY - wsy))) + 'px';
+        widget.style.right = 'auto'; widget.style.bottom = 'auto';
+      });
+      window.addEventListener('mouseup', () => { wDrag = false; });
+    }
+
+    // بستن منوی پروفایل با کلیک بیرون
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#dashProfileWrap')) {
+        const drop = document.getElementById('dashProfileDropdown');
+        if (drop) drop.classList.remove('show');
+      }
+    });
+
+    // راه‌اندازی اولیه برنامه
+    function initOdysseusApp() {
+      applyGlobalTheme();
+      setupDraggableFloatingChat();
+      if (state.isAuthenticated) {
+        navigateToScreen(state.currentScreen === 'auth' ? 'dashboard' : state.currentScreen);
+      } else {
+        navigateToScreen('auth');
+      }
+    }
+
+    initOdysseusApp();
+  </script>
+</body>
+</html>

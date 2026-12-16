@@ -1,0 +1,759 @@
+/* ==========================================================================
+   ۱. متغیرهای رنگ، فونت و تم روشن / تاریک (مشترک در کل پروژه)
+   ========================================================================== */
+:root {
+    /* تم روشن (برگرفته از پالت سبز و طلایی اودیسئوس) */
+    --bg-color: #f3f4f6;
+    --card-bg: rgba(255, 255, 255, 0.72);
+    --card-border: rgba(255, 255, 255, 0.55);
+    --gold-title: #b59a53;
+    --custom-green-base: #7bb661;
+    --custom-green-btn-hover: #69a34f;
+    --subtitle-green: #4f7942;
+
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --input-bg: rgba(255, 255, 255, 0.92);
+    --input-border: rgba(0, 0, 0, 0.11);
+    --shadow-color: rgba(0, 0, 0, 0.08);
+    --btn-google-bg: #ffffff;
+    --btn-google-hover: #f8f9fa;
+    --tab-bg: rgba(0, 0, 0, 0.05);
+
+    /* پیام‌های وضعیت */
+    --error-bg: rgba(239, 68, 68, 0.1);
+    --error-border: rgba(239, 68, 68, 0.25);
+    --error-text: #dc2626;
+    --success-bg: rgba(123, 182, 97, 0.18);
+    --success-border: rgba(123, 182, 97, 0.4);
+    --success-text: #2e5a27;
+
+    /* هاله‌های پس‌زمینه */
+    --glow-purple: rgba(99, 57, 201, 0.14);
+    --glow-green: rgba(123, 182, 97, 0.24);
+}
+
+/* متغیرهای تم تاریک */
+[data-theme="dark"] {
+    --bg-color: #0d131a;
+    --card-bg: rgba(22, 31, 42, 0.78);
+    --card-border: rgba(255, 255, 255, 0.1);
+    --gold-title: #d6ba6e;
+    --custom-green-base: #7bb661;
+    --custom-green-btn-hover: #8cc672;
+    --subtitle-green: #9fd189;
+
+    --text-main: #f3f4f6;
+    --text-muted: #9ca3af;
+    --input-bg: rgba(15, 23, 34, 0.85);
+    --input-border: rgba(255, 255, 255, 0.14);
+    --shadow-color: rgba(0, 0, 0, 0.45);
+    --btn-google-bg: rgba(255, 255, 255, 0.07);
+    --btn-google-hover: rgba(255, 255, 255, 0.13);
+    --tab-bg: rgba(255, 255, 255, 0.07);
+
+    --error-bg: rgba(239, 68, 68, 0.16);
+    --error-border: rgba(239, 68, 68, 0.35);
+    --error-text: #fca5a5;
+    --success-bg: rgba(123, 182, 97, 0.2);
+    --success-border: rgba(123, 182, 97, 0.45);
+    --success-text: #bbf7d0;
+
+    --glow-purple: rgba(124, 58, 237, 0.18);
+    --glow-green: rgba(123, 182, 97, 0.16);
+}
+
+/* ==========================================================================
+   ۲. تنظیمات پایه و اجزای مشترک (Base & Shared UI)
+   ========================================================================== */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* کلاس استاندارد سئو و دسترسی‌پذیری (مخفی برای چشم، خوانا برای موتور جستجو و صفحه‌خوان) */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    min-height: 100vh;
+    font-family: "Parastoo", serif;
+    font-weight: 400;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+input, button, a {
+    font-family: inherit;
+}
+
+/* حذف آیکون پیش‌فرض چشم در مرورگر Edge */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
+
+/* دکمه سوییچ تم روشن/تاریک در گوشه بالا سمت چپ (inline-end در RTL = چپ) */
+.theme-toggle-btn {
+    position: fixed;
+    inset-block-start: 20px;
+    inset-inline-end: 20px;
+    z-index: 20;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: var(--gold-title);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px -6px var(--shadow-color);
+    transition: transform 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.theme-toggle-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--custom-green-base);
+    color: var(--custom-green-base);
+}
+
+.theme-toggle-btn svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* دکمه‌های مشترک */
+.btn-primary {
+    width: 100%;
+    padding: 13px 24px;
+    background-color: var(--custom-green-base);
+    color: #ffffff;
+    border: none;
+    border-radius: 24px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    box-shadow: 0 4px 12px rgba(123, 182, 97, 0.35);
+}
+
+.btn-primary:hover:not(:disabled) {
+    background-color: var(--custom-green-btn-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 15px rgba(123, 182, 97, 0.45);
+}
+
+.btn-primary:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.btn-outline {
+    width: 100%;
+    padding: 11px 20px;
+    background: transparent;
+    color: var(--subtitle-green);
+    border: 1.5px solid var(--custom-green-base);
+    border-radius: 24px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.btn-outline:hover:not(:disabled) {
+    background-color: rgba(123, 182, 97, 0.12);
+}
+
+.btn-text {
+    background: none;
+    border: none;
+    color: var(--custom-green-base);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.btn-text:hover:not(:disabled) {
+    background-color: rgba(123, 182, 97, 0.1);
+    color: var(--custom-green-btn-hover);
+}
+
+.btn-text:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ==========================================================================
+   ۳. استایل‌های اختصاصی صفحه ورود، ثبت‌نام و کد یکبارمصرف (auth.html)
+   ========================================================================== */
+.auth-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 76px 16px 64px;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* هاله‌های نوری پس‌زمینه */
+.auth-glow {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.auth-glow-purple {
+    inset-block-start: -10%;
+    inset-inline-end: -10%;
+    width: 400px;
+    height: 400px;
+    background: var(--glow-purple);
+}
+
+.auth-glow-green {
+    inset-block-end: -10%;
+    inset-inline-start: -10%;
+    width: 500px;
+    height: 500px;
+    background: var(--glow-green);
+}
+
+/* کارت شیشه‌ای مرکزی */
+.auth-card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 440px;
+    padding: 38px 30px;
+    background: var(--card-bg);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--card-border);
+    border-radius: 24px;
+    box-shadow: 0 20px 40px -10px var(--shadow-color);
+    text-align: center;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.auth-title {
+    color: var(--gold-title);
+    font-family: "Markazi Text", serif;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 6px;
+}
+
+.auth-subtitle {
+    color: var(--subtitle-green);
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    line-height: 1.6;
+}
+
+/* تب‌های انتخاب روش ورود (موبایل / ایمیل) */
+.auth-mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 5px;
+    margin-bottom: 18px;
+    border-radius: 14px;
+    background: var(--tab-bg);
+}
+
+.auth-tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.auth-tab-btn.is-active {
+    background: var(--input-bg);
+    color: var(--subtitle-green);
+    box-shadow: 0 2px 8px var(--shadow-color);
+}
+
+/* باکس هشدار انقضای نشست */
+.auth-alert-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background-color: var(--error-bg);
+    border: 1px solid var(--error-border);
+    color: var(--error-text);
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+    font-size: 14px;
+    text-align: start;
+}
+
+.auth-alert-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.auth-alert-close {
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    padding: 2px;
+    opacity: 0.75;
+}
+
+.auth-alert-close:hover {
+    opacity: 1;
+}
+
+/* کادر پیام خطا یا موفقیت فرم */
+.auth-msg {
+    display: none;
+    padding: 10px 14px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: start;
+    line-height: 1.5;
+}
+
+.auth-msg.is-error {
+    display: block;
+    color: var(--error-text);
+    background: var(--error-bg);
+    border: 1px solid var(--error-border);
+}
+
+.auth-msg.is-success {
+    display: block;
+    color: var(--success-text);
+    background: var(--success-bg);
+    border: 1px solid var(--success-border);
+}
+
+/* فیلدهای ورودی */
+.auth-input-group {
+    position: relative;
+    margin-bottom: 14px;
+}
+
+.auth-input-group input {
+    width: 100%;
+    padding-block: 13px;
+    padding-inline-start: 44px;
+    padding-inline-end: 14px;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 12px;
+    color: var(--text-main);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* دقیقاً اینجا، بعد از بسته شدن آکولاد بالایی اضافه کن: */
+.auth-input-group input[dir="ltr"] {
+    padding-inline-start: 14px;
+    padding-inline-end: 44px;
+}
+
+.auth-input-group input.has-toggle {
+    padding-inline-end: 44px;
+}
+
+/* حفظ چیدمان ۴-۳-۴ از چپ به راست برای شماره موبایل در صفحه راست‌چین */
+.auth-input-group input.is-phone-input {
+    direction: ltr;
+    text-align: right;
+    letter-spacing: 0.5px;
+    padding-inline-start: 14px; /* فاصله متن از لبه راست کادر (قبلاً ۴۴px بود) */
+    padding-inline-end: 14px;   /* فاصله متن از لبه چپ کادر */
+}
+
+.auth-input-group input:focus {
+    border-color: var(--custom-green-base);
+    box-shadow: 0 0 0 3px rgba(123, 182, 97, 0.22);
+}
+
+.auth-input-group input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.85;
+}
+
+.auth-input-icon {
+    position: absolute;
+    inset-inline-start: 14px;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: var(--text-muted);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+/* دکمه چشم نمایش رمز عبور */
+.auth-toggle-pw {
+    position: absolute;
+    inset-inline-end: 12px;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    transition: color 0.2s ease;
+}
+
+.auth-toggle-pw:hover {
+    color: var(--custom-green-base);
+}
+
+.auth-toggle-pw svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* گزینه‌های کمکی زیر رمز عبور */
+.auth-form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    margin: 6px 4px 20px;
+}
+
+.auth-remember {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--text-main);
+}
+
+.auth-remember input {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--text-muted);
+    border-radius: 4px;
+    background: var(--input-bg);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.auth-remember input:checked {
+    background-color: var(--custom-green-base);
+    border-color: var(--custom-green-base);
+}
+
+.auth-remember input:checked::after {
+    content: "✔";
+    color: #fff;
+    font-size: 11px;
+}
+
+.auth-link-gold {
+    background: none;
+    border: none;
+    color: var(--gold-title);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.auth-link-gold:hover {
+    opacity: 0.75;
+}
+
+.auth-actions-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.auth-actions-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 8px;
+    margin-bottom: 16px;
+}
+
+.auth-actions-row .btn-primary {
+    width: auto;
+    min-width: 105px;
+    padding: 9px 22px;
+    font-size: 15px;
+}
+
+/* جداکننده و دکمه گوگل */
+.auth-divider {
+    display: flex;
+    align-items: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    margin: 18px 0;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    flex: 1;
+    border-bottom: 1px solid var(--input-border);
+}
+
+.auth-divider span {
+    padding-inline: 10px;
+}
+
+.btn-google {
+    width: 100%;
+    padding: 11px;
+    background: var(--btn-google-bg);
+    color: var(--text-main);
+    border: 1px solid var(--input-border);
+    border-radius: 24px;
+    font-family: "DM Sans", sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.btn-google:hover {
+    background: var(--btn-google-hover);
+    border-color: var(--custom-green-base);
+}
+
+.auth-alt-text {
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--subtitle-green);
+}
+
+/* === بخش کد یکبارمصرف (OTP) و ویرایش شماره === */
+.auth-phone-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--tab-bg);
+    border: 1px solid var(--input-border);
+    padding: 8px 14px;
+    border-radius: 999px;
+    margin-bottom: 22px;
+    font-size: 15px;
+}
+
+.auth-phone-number {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-weight: 700;
+    color: var(--text-main);
+    letter-spacing: 0.5px;
+}
+
+.auth-edit-phone-btn {
+    background: none;
+    border: none;
+    color: var(--gold-title);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.auth-edit-phone-btn:hover {
+    background: rgba(181, 154, 83, 0.14);
+}
+
+/* ورودی تک‌فیلده استاندارد OTP روی ۶ خانه بصری */
+.auth-otp-field {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.auth-otp-real-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    z-index: 2;
+    cursor: text;
+    font-size: 20px;
+}
+
+.auth-otp-slots {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+}
+
+.auth-otp-slot {
+    height: 54px;
+    border-radius: 14px;
+    background: var(--input-bg);
+    border: 1.5px solid var(--input-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-main);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.auth-otp-slot.is-active {
+    border-color: var(--custom-green-base);
+    box-shadow: 0 0 0 3px rgba(123, 182, 97, 0.22);
+    transform: translateY(-1px);
+}
+
+.auth-otp-slot.is-filled {
+    border-color: var(--subtitle-green);
+}
+
+.auth-otp-timer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+    padding-inline: 4px;
+}
+
+/* آیکون موفقیت صفحه تایید ارسال لینک */
+.auth-success-badge {
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 18px;
+    background-color: rgba(123, 182, 97, 0.16);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--subtitle-green);
+}
+
+.auth-success-badge svg {
+    width: 30px;
+    height: 30px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* فوتر پایین صفحه */
+.auth-footer {
+    position: relative;
+    z-index: 1;
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.auth-footer a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.25s ease;
+}
+
+.auth-footer a:hover {
+    color: var(--custom-green-base);
+}
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 30px 20px;
+    }
+    .auth-otp-slot {
+        height: 48px;
+        font-size: 20px;
+    }
+}

@@ -1,0 +1,51 @@
+{
+  "common": {
+    "loadFailed": "Veriler yüklenemedi. Lütfen tekrar deneyin.",
+    "backToDashboard": "Panele Dön",
+    "noResults": "Eşleşen sonuç bulunamadı.",
+    "retry": "Tekrar dene",
+    "year": "Yıl",
+    "month": "Ay",
+    "day": "Gün"
+  },
+  "auth": {
+    "emailTaken": "Bu e-posta adresi zaten kayıtlı",
+    "phoneTab": "Telefon & Kod",
+    "emailTab": "E-posta & Şifre",
+    "phoneLabel": "Cep telefonu numarası",
+    "phonePlaceholder": "0912 111 1111",
+    "invalidPhone": "09 ile başlayan geçerli 11 haneli cep telefonu numarası girin",
+    "sendCode": "Doğrulama kodu gönder",
+    "otpLabel": "6 haneli doğrulama kodu",
+    "otpSentTo": "Doğrulama kodu {phone} numarasına gönderildi.",
+    "otpDemoHint": "Demo doğrulama kodu: 123456",
+    "verifyAndSignIn": "Doğrula ve Giriş Yap",
+    "editPhone": "Numarayı düzenle",
+    "resendCode": "Kodu tekrar gönder",
+    "resendIn": "{seconds} sn içinde tekrar gönder",
+    "invalidOtp": "Doğrulama kodu geçersiz"
+  },
+  "tasks": {
+    "dueTime": "Saat",
+    "markDone": "Tamamlandı olarak işaretle",
+    "markTodo": "Yeniden aç",
+    "filterAll": "Tümü",
+    "filterStatus": "Durum",
+    "filterPriority": "Öncelik",
+    "searchPlaceholder": "Görev başlığı veya açıklamasında ara…",
+    "onlyAssignedToMe": "Yalnızca bana atananlar",
+    "emptyList": "Henüz görüntülenecek görev yok.",
+    "emptyFiltered": "Aktif filtrelere uygun görev bulunamadı.",
+    "clearFilters": "Filtreleri temizle",
+    "countSummary": "{count} görev"
+  },
+  "calendar": {
+    "allDay": "Tüm gün",
+    "noTasksForDay": "Bu gün için planlanmış görev yok."
+  },
+  "workspace": {
+    "joinModal": {
+      "demoCodeHint": "Demo modunda kendi kurumunuzun davet kodunu (ODY-XXXX) veya örnek ODY-DEMO kodunu kullanabilirsiniz."
+    }
+  }
+}

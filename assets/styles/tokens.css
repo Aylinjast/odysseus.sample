@@ -1,0 +1,61 @@
+/* متغیرهای رسمی هویت بصری اودیسئوس (تم روشن و تاریک) */
+:root {
+  --bg-body: #f4f6f8;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eef2f5;
+  --bg-hover: #edf2ee;
+
+  --text-main: #1f2937;
+  --text-muted: #4b5563;
+  --border-color: #dde3e9;
+
+  /* پالت ثابت سازمانی اودیسئوس */
+  --primary-green: #7bb661;
+  --primary-green-hover: #69a34f;
+  --dark-green: #4f7942;
+  --gold-accent: #b59a53;
+  --gold-hover: #9e8442;
+
+  --green-soft: rgba(123, 182, 97, 0.16);
+  --gold-soft: rgba(181, 154, 83, 0.18);
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  --danger-soft: rgba(220, 38, 38, 0.12);
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 6px 14px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 20px 30px rgba(15, 23, 42, 0.16);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --sidebar-width: 286px;
+  --sidebar-collapsed-width: 72px;
+  --topbar-height: 64px;
+
+  --font-body: 'Parastoo', 'DM Sans', sans-serif;
+  --font-display: 'Markazi Text', 'Parastoo', serif;
+}
+
+[data-theme="dark"] {
+  --bg-body: #111827;
+  --bg-surface: #1f2937;
+  --bg-subtle: #172031;
+  --bg-hover: #263345;
+
+  --text-main: #f9fafb;
+  --text-muted: #9ca3af;
+  --border-color: #374151;
+  --dark-green: #8bc372;
+
+  --green-soft: rgba(123, 182, 97, 0.2);
+  --gold-soft: rgba(181, 154, 83, 0.22);
+  --danger: #f87171;
+  --danger-hover: #ef4444;
+  --danger-soft: rgba(248, 113, 113, 0.16);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 18px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 22px 34px rgba(0, 0, 0, 0.6);
+}

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اودیسئوس | پلتفرم مدیریت سازمان، تیم‌ها و پروژه‌ها</title>
+  <meta name="description" content="اودیسئوس، پلتفرم تحت وب مدیریت سازمان، دپارتمان‌ها، تیم‌ها و پروژه‌ها با پشتیبانی کامل از زبان فارسی، چیدمان راست‌به‌چپ و تقویم شمسی و میلادی.">
+  <meta name="robots" id="metaRobots" content="index, follow">
+
+  <!-- متادیتای Open Graph (بدون دامنه یا جزئیات ساختگی) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fa_IR">
+  <meta property="og:title" content="اودیسئوس | پلتفرم مدیریت سازمان، تیم‌ها و پروژه‌ها">
+  <meta property="og:description" content="مدیریت ساختاریافته سازمان‌ها، دپارتمان‌ها، تیم‌ها، پروژه‌های اشتراکی و فضای کاری شخصی با رابط فارسی و تقویم شمسی.">
+
+  <!-- داده‌های ساخت‌یافته JSON-LD منطبق با واقعیت محصول -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "اودیسئوس (Odysseus)",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "fa",
+    "description": "پلتفرم تحت وب مدیریت سازمان، دپارتمان‌ها، تیم‌ها و پروژه‌ها با پشتیبانی از زبان فارسی، چیدمان راست‌به‌چپ و تقویم شمسی و میلادی."
+  }
+  </script>
+
+  <!-- فونت‌های تاییدشده پروژه -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Markazi+Text:wght@500..700&family=Parastoo:wght@400..700&display=swap" rel="stylesheet">
+  <!-- آیکون‌های Font Awesome 6.4.2 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+  <!-- استایل‌های ماژولار -->
+  <link rel="stylesheet" href="./assets/styles/tokens.css">
+  <link rel="stylesheet" href="./assets/styles/app.css">
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">پرش به محتوای اصلی</a>
+
+  <div class="app-shell" id="appShell">
+    <!-- پس‌زمینه تیره سایدبار در موبایل -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- سایدبار درختی جمع‌شونده -->
+    <aside class="app-sidebar" id="appSidebar" aria-label="ناوبری سلسله‌مراتبی اودیسئوس">
+      <div class="sidebar-brand-bar">
+        <a href="#/dashboard" class="brand-link" aria-label="بازگشت به نمای کلی اودیسئوس">
+          <span class="brand-mark" aria-hidden="true"><i class="fa-solid fa-compass"></i></span>
+          <span class="brand-name">اودیسئوس</span>
+        </a>
+        <button type="button" class="icon-btn" id="sidebarCollapseBtn" aria-label="جمع یا باز کردن منوی کناری" title="جمع یا باز کردن منو">
+          <i class="fa-solid fa-angles-right"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-scroll" id="sidebarTreeContainer" aria-label="ساختار سازمان‌ها، دپارتمان‌ها، تیم‌ها و پروژه‌ها">
+        <!-- توسط src/ui/sidebar.js رندر می‌شود -->
+      </nav>
+
+      <div class="sidebar-footer-actions">
+        <a href="#/migration-review" class="sidebar-footer-link" id="navMigrationReviewLink">
+          <span class="sidebar-link-main">
+            <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i>
+            <span class="sidebar-label">بازبینی انتقال داده‌ها</span>
+          </span>
+          <span class="count-pill warning" id="migrationReviewBadge" hidden>۰</span>
+        </a>
+        <a href="#/public" class="sidebar-footer-link" id="navPublicInfoLink">
+          <span class="sidebar-link-main">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            <span class="sidebar-label">معرفی اودیسئوس</span>
+          </span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- بدنه اصلی شامل هدر، Breadcrumbs و محتوای نمای فعال -->
+    <div class="app-workspace">
+      <header class="app-topbar">
+        <div class="topbar-right">
+          <button type="button" class="icon-btn mobile-menu-btn" id="mobileSidebarBtn" aria-label="باز کردن منوی ناوبری" title="منو">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <nav class="breadcrumbs" id="breadcrumbsNav" aria-label="مسیر ناوبری">
+            <!-- توسط src/core/router.js رندر می‌شود -->
+          </nav>
+        </div>
+
+        <div class="topbar-left">
+          <!-- سوییچ تقویم شمسی / میلادی -->
+          <button type="button" class="btn-outline btn-sm" id="calendarToggleBtn" title="تغییر تقویم نمایشی بین شمسی و میلادی">
+            <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+            <span id="calendarToggleLabel">تقویم: شمسی</span>
+          </button>
+
+          <!-- اعلان‌ها و تایم‌لاین محافظت‌شده (متصل به legacy-adapters) -->
+          <button type="button" class="icon-btn" id="notificationsBtn" aria-label="اعلان‌ها" title="اعلان‌ها">
+            <i class="fa-regular fa-bell"></i>
+            <span class="icon-badge" id="notifCountBadge" hidden>۰</span>
+          </button>
+          <button type="button" class="icon-btn" id="timelineBtn" aria-label="تایم‌لاین فعالیت‌ها" title="تایم‌لاین فعالیت‌ها">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </button>
+
+          <!-- کپسول تم و پروفایل -->
+          <div class="profile-capsule">
+            <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="تغییر تم روشن و تاریک" title="تغییر تم">
+              <i class="fa-solid fa-moon" id="themeToggleIcon"></i>
+            </button>
+            <span class="user-avatar-chip" id="topbarUserAvatar" title="کاربر فعال">ک</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-main" id="mainContent" tabindex="-1">
+        <!-- دقیقاً یک تگ H1 در کل صفحه؛ عنوان و زیرعنوان بر اساس نمای فعال به‌روزرسانی می‌شود -->
+        <header class="view-hero">
+          <div class="view-hero-text">
+            <h1 class="page-h1" id="activeViewTitle">اودیسئوس</h1>
+            <p class="page-subtitle" id="activeViewSubtitle">در حال بارگذاری فضای کاری...</p>
+          </div>
+          <div class="view-hero-actions" id="activeViewActions"></div>
+        </header>
+
+        <!-- محتوای پویا هر داشبورد -->
+        <div class="view-body" id="viewContainer">
+          <div class="empty-state">
+            <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+            <p>در حال آماده‌سازی لایه رابط کاربری (گام ۳-ب)...</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ظرف سراسری مودال‌ها -->
+  <div class="modal-backdrop" id="appModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="appModalTitle" hidden>
+    <div class="modal-card" id="appModalCard">
+      <div class="modal-header">
+        <h2 class="modal-title" id="appModalTitle">عنوان</h2>
+        <button type="button" class="corner-close-btn" id="appModalCloseBtn" aria-label="بستن پنجره" title="بستن">×</button>
+      </div>
+      <div class="modal-body" id="appModalBody"></div>
+      <div class="modal-footer" id="appModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- ظرف دیالوگ تاییدیه عملیات حساس -->
+  <div class="modal-backdrop" id="confirmBackdrop" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
+    <div class="modal-card modal-compact">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirmTitle">تایید عملیات</h2>
+        <button type="button" class="corner-close-btn" id="confirmCloseBtn" aria-label="انصراف" title="بستن">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" class="confirm-text"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" id="confirmCancelBtn">انصراف</button>
+        <button type="button" class="btn-danger" id="confirmAcceptBtn">تایید</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ظرف اعلان‌های Toast -->
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ویجت شناور محافظت‌شده «تماس با ما / پشتیبانی اودیسئوس» (اتصال در گام ۳-ب) -->
+<button type="button" class="floating-ai-btn" id="aiFabBtn" aria-label="باز کردن پنجره تماس با ما و پشتیبانی" title="دستیار هوش مصنوعی اودیسئوس (قابل جابجایی)">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 8V4H8" />
+      <rect width="16" height="12" x="4" y="8" rx="2" />
+      <path d="M2 14h2" />
+      <path d="M20 14h2" />
+      <path d="M15 13v2" />
+      <path d="M9 13v2" />
+    </svg>
+  </button>
+  <section class="ai-chat-widget" id="aiChatWidget" aria-label="پشتیبانی اودیسئوس" hidden>
+    <header class="ai-widget-header" id="aiWidgetHeader" title="برای جابجایی پنجره بکشید">
+      <span style="display:inline-flex; align-items:center; gap:8px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 8V4H8" />
+          <rect width="16" height="12" x="4" y="8" rx="2" />
+          <path d="M2 14h2" />
+          <path d="M20 14h2" />
+          <path d="M15 13v2" />
+          <path d="M9 13v2" />
+        </svg>
+        تماس با ما (پشتیبانی اودیسئوس)
+      </span>
+      <button type="button" class="corner-close-btn light-close" id="aiWidgetCloseBtn" aria-label="بستن پنجره پشتیبانی">×</button>
+    </header>
+    <div class="ai-widget-messages" id="aiWidgetMessages">
+      <div class="ai-msg bot">مشکل، سوال یا درخواست خود را مطرح کنید؛ پاسخ‌های این بخش در نسخه فرانت‌اند شبیه‌سازی‌شده هستند.</div>
+    </div>
+    <form class="ai-widget-footer" id="aiWidgetForm">
+      <input type="text" id="aiWidgetInput" class="input-field" placeholder="پیام خود را بنویسید..." autocomplete="off">
+      <button type="submit" class="btn-primary btn-sm" aria-label="ارسال پیام"><i class="fa-solid fa-paper-plane"></i></button>
+    </form>
+  </section>
+
+  <!-- نقطه ورود ماژولار برنامه (در گام ۳-ب ایجاد می‌شود) -->
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

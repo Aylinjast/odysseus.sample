@@ -1,0 +1,2653 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>داشبورد اودیسئوس</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@700&family=Parastoo:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-body: #f4f6f8;
+            --bg-header: #ffffff;
+            --bg-card: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+
+            --primary-green: #7bb661;
+            --primary-green-hover: #69a34f;
+            --dark-green: #4f7942;
+            --gold-accent: #b59a53;
+
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.12), 0 10px 10px -5px rgba(0, 0, 0, 0.05);
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --sidebar-width: 280px;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #111827;
+            --bg-header: #1f2937;
+            --bg-card: #1f2937;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --border-color: #374151;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            font-family: 'Parastoo', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        input, button, select, textarea {
+            font-family: inherit;
+        }
+
+        /* ================= Header ================= */
+        header {
+            background-color: var(--bg-header);
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: var(--shadow-sm);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .header-right, .header-left, .header-center {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-left {
+            position: relative;
+            gap: 12px;
+        }
+
+        .header-center {
+            flex: 1;
+            justify-content: center;
+            max-width: 600px;
+            margin: 0 auto;
+            gap: 24px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .icon-btn:hover {
+            background-color: var(--bg-body);
+            color: var(--primary-green);
+        }
+
+        .icon-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            pointer-events: none;
+        }
+
+        .icon-btn--modal {
+            padding: 4px;
+        }
+
+        .brand-title {
+            font-family: 'Markazi Text', serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--dark-green);
+            text-decoration: none;
+        }
+
+        .search-bar {
+            width: 100%;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px 40px 10px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s, background-color 0.3s;
+        }
+
+        .search-bar input:focus {
+            border-color: var(--primary-green);
+        }
+
+        .search-bar svg {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            pointer-events: none;
+        }
+
+        .workspace-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .workspace-icon {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: var(--text-muted);
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke 0.3s;
+        }
+
+        .workspace-toggle.active .workspace-icon {
+            stroke: var(--primary-green);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: var(--text-muted);
+            transition: background-color 0.4s, opacity 0.4s;
+            border-radius: 24px;
+            opacity: 0.6;
+        }
+
+        .slider::before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            right: 3px;
+            bottom: 3px;
+            background-color: #ffffff;
+            transition: transform 0.4s;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-green);
+            opacity: 1;
+        }
+
+        input:checked + .slider::before {
+            transform: translateX(-20px);
+        }
+
+        /* ================= Notification Bell & Dot ================= */
+        .notif-btn-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notif-red-dot {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #ef4444;
+            border: 1.5px solid var(--bg-header);
+            pointer-events: none;
+            display: none;
+        }
+
+        .notif-red-dot.active {
+            display: block;
+        }
+
+        /* ================= Avatar & Account Dropdown ================= */
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--primary-green);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+            border: 2px solid transparent;
+            transition: transform 0.2s, border-color 0.2s, background-color 0.2s;
+        }
+
+        .user-avatar:hover {
+            background-color: var(--primary-green-hover);
+            border-color: rgba(123, 182, 97, 0.35);
+            transform: scale(1.04);
+        }
+
+        .user-avatar--add {
+            width: 28px;
+            height: 28px;
+            font-size: 16px;
+            background-color: var(--gold-accent);
+        }
+
+        .user-avatar--add:hover {
+            background-color: var(--gold-accent);
+            border-color: transparent;
+            transform: none;
+        }
+
+        .account-dropdown {
+            position: absolute;
+            top: calc(100% + 12px);
+            left: 0;
+            width: 260px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            z-index: 980;
+            overflow: hidden;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px) scale(0.97);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+        }
+
+        .account-dropdown.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .account-dropdown-header {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: right;
+        }
+
+        .account-dropdown-name {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 2px;
+        }
+
+        .account-dropdown-meta {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .account-dropdown-list {
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .account-dropdown-item {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-main);
+            font-size: 14px;
+            cursor: pointer;
+            text-align: right;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .account-dropdown-item:hover {
+            background-color: var(--bg-body);
+            color: var(--primary-green);
+        }
+
+        .account-dropdown-item svg {
+            width: 18px;
+            height: 18px;
+            stroke: var(--primary-green);
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        .account-dropdown-item.danger {
+            color: #dc2626;
+            border-top: 1px solid var(--border-color);
+            border-radius: 0 0 var(--radius-md) var(--radius-md);
+            margin-top: 4px;
+            padding-top: 12px;
+        }
+
+        .account-dropdown-item.danger svg {
+            stroke: #dc2626;
+        }
+
+        .account-dropdown-item.danger:hover {
+            background-color: rgba(220, 38, 38, 0.08);
+            color: #b91c1c;
+        }
+
+        /* ================= Sidebar ================= */
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 50;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            right: -100%;
+            width: var(--sidebar-width);
+            background-color: var(--bg-header);
+            z-index: 60;
+            box-shadow: -4px 0 15px rgba(0, 0, 0, 0.05);
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.active {
+            right: 0;
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-menu {
+            padding: 16px 0;
+            list-style: none;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-menu li.sidebar-bottom-start {
+            margin-top: auto;
+            border-top: 1px solid var(--border-color);
+            padding-top: 10px;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 15px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .sidebar-menu li a:hover {
+            background-color: var(--bg-body);
+            color: var(--primary-green);
+        }
+
+        .sidebar-menu li a svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        .sidebar-menu li a.sidebar-logout {
+            color: #dc2626;
+        }
+
+        .sidebar-menu li a.sidebar-logout:hover {
+            background-color: rgba(220, 38, 38, 0.08);
+            color: #b91c1c;
+        }
+
+        /* ================= Main Content ================= */
+        main {
+            flex: 1;
+            padding: 20px 24px 32px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .workspace-view {
+            animation: fadeInView 0.25s ease;
+        }
+
+        .workspace-view.hidden {
+            display: none;
+        }
+
+        @keyframes fadeInView {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .welcome-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 14px;
+        }
+
+        .section-header h2 {
+            font-size: 25px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--dark-green);
+        }
+
+        .section-header h2 svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .task-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            width: 100%;
+        }
+
+        .task-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, background-color 0.3s;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary-green);
+        }
+
+        .create-task-card {
+            border: 2px dashed var(--border-color);
+            background-color: transparent;
+            cursor: pointer;
+            min-height: 150px;
+        }
+
+        .create-task-card:hover {
+            background-color: var(--bg-card);
+        }
+
+        .create-card-body {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .create-card-trigger {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--primary-green);
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 16px;
+            border-top: 1px dashed var(--border-color);
+            opacity: 0.9;
+        }
+
+        .task-badge {
+            background-color: rgba(79, 121, 66, 0.15);
+            color: var(--dark-green);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* ================= Modals (Project / Settings / Profile / Org) ================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            background-color: var(--bg-card);
+            width: 100%;
+            max-width: 450px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+            overflow: hidden;
+        }
+
+        .wide-modal-card {
+            max-width: 620px;
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .modal-body {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .modal-input, .modal-select, .modal-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .modal-textarea {
+            min-height: 92px;
+            resize: vertical;
+        }
+
+        .modal-input:focus, .modal-select:focus, .modal-textarea:focus {
+            border-color: var(--primary-green);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            background-color: var(--bg-body);
+        }
+
+        .modal-footer-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-green);
+            color: #ffffff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-green-hover);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--border-color);
+            color: var(--text-main);
+        }
+
+        /* ================= Settings Row ================= */
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            background-color: var(--bg-body);
+            border: 1px solid var(--border-color);
+        }
+
+        .setting-row-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .setting-row-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background-color: rgba(123, 182, 97, 0.16);
+            color: var(--dark-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .setting-row-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .setting-row-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .setting-row-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* ================= 3-Step Profile Wizard & Org ================= */
+        .wizard-steps {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 14px 24px;
+            background-color: var(--bg-body);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .wizard-step-pill {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            background: none;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .wizard-step-pill .step-num {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: var(--border-color);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .wizard-step-pill.active {
+            background-color: var(--bg-card);
+            border-color: var(--primary-green);
+            color: var(--dark-green);
+        }
+
+        .wizard-step-pill.active .step-num {
+            background-color: var(--primary-green);
+            color: #ffffff;
+        }
+
+        .wizard-step-pill.done .step-num {
+            background-color: var(--dark-green);
+            color: #ffffff;
+        }
+
+        .wizard-pane {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .wizard-pane.active {
+            display: flex;
+        }
+
+        .inline-add-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .skills-tags-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .skill-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: rgba(123, 182, 97, 0.16);
+            color: var(--dark-green);
+            border: 1px solid rgba(123, 182, 97, 0.35);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .skill-chip button {
+            background: none;
+            border: none;
+            color: #dc2626;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        .dept-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .dept-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--bg-body);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+        }
+
+        .dept-card-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--dark-green);
+        }
+
+        .dept-card-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .dept-del-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px 6px;
+        }
+
+        .dept-del-btn:hover {
+            color: #ef4444;
+        }
+
+        /* ================= System Notifications Modal ================= */
+        .notif-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 1050;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .notif-backdrop.active {
+            display: flex;
+        }
+
+        .notif-modal {
+            width: 100%;
+            max-width: 560px;
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            animation: notifPopIn 0.22s ease;
+        }
+
+        @keyframes notifPopIn {
+            from { opacity: 0; transform: scale(0.95) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .notif-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .notif-modal-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--dark-green);
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .notif-clear-btn {
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-body);
+            color: var(--text-muted);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .notif-clear-btn:hover {
+            color: var(--text-main);
+            border-color: var(--primary-green);
+        }
+
+        .notif-list {
+            padding: 18px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .notif-item {
+            position: relative;
+            background-color: var(--bg-body);
+            border-radius: var(--radius-md);
+            border-right: 4px solid var(--primary-green);
+            padding: 14px 18px 14px 36px;
+            text-align: right;
+        }
+
+        .notif-item-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .notif-item-time {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .notif-item-del {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .notif-item-del:hover {
+            color: #ef4444;
+        }
+
+        .notif-empty {
+            text-align: center;
+            padding: 28px 0;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .notif-modal-footer {
+            padding: 14px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        /* ================= Draggable Floating AI Chat ================= */
+        .ai-fab-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            background-color: var(--primary-green);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(123, 182, 97, 0.45);
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            z-index: 950;
+            transition: background-color 0.25s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s;
+        }
+
+        .ai-fab-btn:hover {
+            background-color: var(--dark-green);
+            transform: scale(1.05);
+            box-shadow: 0 6px 18px rgba(79, 121, 66, 0.45);
+        }
+
+        .ai-fab-btn.dragging {
+            transition: none !important;
+            cursor: grabbing;
+            transform: scale(1.08);
+        }
+
+        .ai-fab-btn svg {
+            width: 26px;
+            height: 26px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            pointer-events: none;
+        }
+
+        .ai-chat-window {
+            position: fixed;
+            bottom: 98px;
+            right: 30px;
+            width: 370px;
+            max-width: calc(100vw - 32px);
+            height: 460px;
+            max-height: calc(100vh - 110px);
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 960;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.92) translateY(16px);
+            transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ai-chat-window.open {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1) translateY(0);
+        }
+
+        .ai-chat-window.dragging {
+            transition: none !important;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .ai-chat-header {
+            background-color: var(--dark-green);
+            color: #ffffff;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .ai-chat-header:active {
+            cursor: grabbing;
+        }
+
+        .ai-chat-header-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            pointer-events: none;
+        }
+
+        .ai-chat-close {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 2px 6px;
+            line-height: 1;
+        }
+
+        .ai-chat-close:hover {
+            color: #ffffff;
+        }
+
+        .ai-chat-body {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background-color: var(--bg-card);
+        }
+
+        .ai-msg-bot {
+            align-self: flex-start;
+            max-width: 85%;
+            background-color: var(--bg-body);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--text-main);
+        }
+
+        .ai-msg-user {
+            align-self: flex-end;
+            max-width: 85%;
+            background-color: rgba(123, 182, 97, 0.18);
+            border: 1px solid rgba(123, 182, 97, 0.4);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-main);
+        }
+
+        .ai-chat-footer {
+            padding: 12px 14px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--bg-card);
+        }
+
+        .ai-chat-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .ai-chat-input:focus {
+            border-color: var(--primary-green);
+        }
+
+        .ai-chat-send {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            border: none;
+            background-color: var(--primary-green);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .ai-chat-send:hover {
+            background-color: var(--primary-green-hover);
+        }
+
+        /* ================= Toast ================= */
+        .od-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            background-color: var(--dark-green);
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            font-size: 14px;
+            font-weight: 700;
+            z-index: 1200;
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
+        }
+
+        .od-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .search-bar { display: none; }
+            .header-center { justify-content: flex-end; gap: 12px; }
+            .ai-fab-btn { bottom: 20px; right: 20px; }
+            .ai-chat-window { bottom: 88px; right: 16px; }
+        }
+
+        @media (max-width: 640px) {
+            .form-grid-2 { grid-template-columns: 1fr; }
+            .inline-add-row { flex-direction: column; align-items: stretch; }
+            .wizard-step-pill span:last-child { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-right">
+            <button class="icon-btn" id="menuToggle" aria-label="باز کردن منو">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+            <a href="#" class="brand-title">اودیسئوس</a>
+        </div>
+
+        <div class="header-center">
+            <div class="search-bar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" placeholder="جستجوی پروژه‌ها، تسک‌ها و..." aria-label="جستجو">
+            </div>
+
+            <div class="workspace-toggle" id="workspaceToggleWrap" title="ورود به فضای شخصی">
+                <svg viewBox="0 0 24 24" class="workspace-icon" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <label class="switch" aria-label="تغییر فضای کاری">
+                    <input type="checkbox" id="personalWorkspaceSwitch">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="header-left">
+            <div class="notif-btn-wrap">
+                <button type="button" class="icon-btn" id="notifBellBtn" aria-label="نوتیفیکیشن‌ها" title="نوتیفیکیشن‌ها">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                </button>
+                <span class="notif-red-dot active" id="notifRedDot"></span>
+            </div>
+
+            <div class="user-avatar" id="userAvatarBadge" role="button" tabindex="0" aria-label="منوی حساب کاربری">A</div>
+
+            <div class="account-dropdown" id="accountDropdown" role="menu">
+                <div class="account-dropdown-header">
+                    <div class="account-dropdown-name" id="dropdownUserName">Aylin</div>
+                    <div class="account-dropdown-meta" id="dropdownUserMeta">مدیر پروژه | تیم فنی و مهندسی</div>
+                </div>
+                <div class="account-dropdown-list">
+                    <button type="button" class="account-dropdown-item" id="openProfileWizardBtn">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M15 8h2"></path><path d="M15 12h2"></path><path d="M7 16h10"></path></svg>
+                        <span>ویرایش پروفایل</span>
+                    </button>
+                    <button type="button" class="account-dropdown-item" id="openOrgModalBtn">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path><path d="M9 9v.01"></path><path d="M9 12v.01"></path><path d="M9 15v.01"></path></svg>
+                        <span>سازمان و دپارتمان‌ها</span>
+                    </button>
+                    <button type="button" class="account-dropdown-item danger" id="logoutAccountBtn">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                        <span>خروج از حساب</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
+        <div class="sidebar-header">
+            <span class="brand-title">اودیسئوس</span>
+            <button class="icon-btn" id="menuClose" aria-label="بستن منو">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+        <ul class="sidebar-menu">
+            <li>
+                <a href="#" id="sidebarWorkTimeLink">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    زمان‌های کاری
+                </a>
+            </li>
+            <li class="sidebar-bottom-start">
+                <a href="#" id="sidebarSettingsLink">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    تنظیمات
+                </a>
+            </li>
+            <li>
+                <a href="#" id="sidebarLogoutLink" class="sidebar-logout">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                    خروج از حساب
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <main>
+        <!-- نمای ۱: فضای عمومی (داشبورد آف) -->
+        <section id="viewPublicDashboard" class="workspace-view">
+            <div class="page-header">
+                <h1 class="welcome-title">به اودیسئوس خوش آمدید</h1>
+            </div>
+
+            <div class="section-header">
+                <h2>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                    پروژه‌های عمومی
+                </h2>
+            </div>
+
+            <div class="task-grid">
+                <div class="task-card create-task-card js-open-create-modal" data-mode="public" role="button" tabindex="0">
+                    <div class="create-card-body">
+                        <div class="create-card-trigger">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            ایجاد تسک جدید
+                        </div>
+
+                        <div class="task-meta">
+                            <span class="task-badge">برچسب</span>
+                            <div class="user-avatar user-avatar--add">+</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- نمای ۲: فضای شخصی (داشبورد آن) -->
+        <section id="viewPersonalDashboard" class="workspace-view hidden">
+            <div class="page-header">
+                <h1 class="welcome-title">فضای شخصی شما</h1>
+            </div>
+
+            <div class="section-header">
+                <h2>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    پروژه‌های شخصی
+                </h2>
+            </div>
+
+            <div class="task-grid">
+                <div class="task-card create-task-card js-open-create-modal" data-mode="personal" role="button" tabindex="0">
+                    <div class="create-card-body">
+                        <div class="create-card-trigger">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            ایجاد پروژه شخصی جدید
+                        </div>
+
+                        <div class="task-meta">
+                            <span class="task-badge">خصوصی</span>
+                            <div class="user-avatar user-avatar--add">+</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- پاپ‌آپ تنظیمات (شامل تم دارک) -->
+    <div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="settingsModalTitle">تنظیمات</h3>
+                <button type="button" class="icon-btn icon-btn--modal" id="closeSettingsModalBtn" aria-label="بستن تنظیمات">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="setting-row">
+                    <div class="setting-row-info">
+                        <div class="setting-row-icon" id="settingsThemeIcon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                        </div>
+                        <div>
+                            <div class="setting-row-title">حالت تاریک (Dark Mode)</div>
+                            <div class="setting-row-desc">تغییر ظاهر داشبورد بین تم روشن و تاریک</div>
+                        </div>
+                    </div>
+                    <label class="switch" aria-label="فعال‌سازی حالت تاریک">
+                        <input type="checkbox" id="themeSwitchInput">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-primary" id="doneSettingsModalBtn">بستن</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- پاپ‌آپ ایجاد پروژه -->
+    <div class="modal-overlay" id="createProjectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalTitle">ایجاد پروژه جدید</h3>
+                <button class="icon-btn icon-btn--modal" id="closeModalBtn" aria-label="بستن پنجره">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <input type="text" class="modal-input" id="projectTitleInput" placeholder="عنوان پروژه...">
+
+                <div class="form-group">
+                    <label id="modalOrgLabel" for="modalOrgSelect">سازمان</label>
+                    <select class="modal-select" id="modalOrgSelect">
+                        <option value="personal">شخصی</option>
+                        <option value="team">تیم طراحی</option>
+                        <option value="tech">تیم فنی</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-primary">بساز</button>
+
+                <div class="modal-footer-actions">
+                    <button type="button" class="icon-btn" title="راهنما" aria-label="راهنما">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    </button>
+                    <button type="button" class="btn-secondary">
+                        بارگذاری
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال ۳ مرحله‌ای ویرایش پروفایل -->
+    <div class="modal-overlay" id="profileWizardModal" role="dialog" aria-modal="true" aria-labelledby="profileWizardTitle">
+        <div class="modal-card wide-modal-card">
+            <div class="modal-header">
+                <h3 id="profileWizardTitle">تکمیل و ویرایش پروفایل</h3>
+                <button type="button" class="icon-btn icon-btn--modal" id="closeProfileWizardBtn" aria-label="بستن">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <div class="wizard-steps">
+                <button type="button" class="wizard-step-pill active" data-step="1"><span class="step-num">۱</span><span>اطلاعات پایه</span></button>
+                <button type="button" class="wizard-step-pill" data-step="2"><span class="step-num">۲</span><span>مهارت و تخصص</span></button>
+                <button type="button" class="wizard-step-pill" data-step="3"><span class="step-num">۳</span><span>ظرفیت و اهداف</span></button>
+            </div>
+
+            <div class="modal-body">
+                <!-- مرحله ۱ -->
+                <div class="wizard-pane active" data-pane="1">
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="profName">نام و نام خانوادگی</label>
+                            <input type="text" class="modal-input" id="profName" placeholder="مثلاً: Aylin">
+                        </div>
+                        <div class="form-group">
+                            <label for="profEmail">ایمیل سازمانی</label>
+                            <input type="email" class="modal-input" id="profEmail" placeholder="name@odysseus.ir" dir="ltr">
+                        </div>
+                        <div class="form-group">
+                            <label for="profRole">نقش سازمانی (Role)</label>
+                            <select class="modal-select" id="profRole">
+                                <option value="مدیر پروژه (Manager)">مدیر پروژه (Manager)</option>
+                                <option value="توسعه‌دهنده (Developer)">توسعه‌دهنده (Developer)</option>
+                                <option value="طراح محصول (Designer)">طراح محصول (Designer)</option>
+                                <option value="کارشناس تیم (Member)">کارشناس تیم (Member)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="profDept">دپارتمان</label>
+                            <select class="modal-select" id="profDept"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- مرحله ۲ -->
+                <div class="wizard-pane" data-pane="2">
+                    <div class="form-group">
+                        <label for="profLevel">سطح دانش تخصصی (Knowledge Level)</label>
+                        <select class="modal-select" id="profLevel">
+                            <option value="Junior / مبتدی">Junior / مبتدی</option>
+                            <option value="Mid-level / میانی">Mid-level / میانی</option>
+                            <option value="Senior / ارشد">Senior / ارشد</option>
+                            <option value="Lead / راهبر فنی">Lead / راهبر فنی</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profSkillInput">مهارت‌های تخصصی (برای تخصیص هوشمند تسک)</label>
+                        <div class="inline-add-row">
+                            <input type="text" class="modal-input" id="profSkillInput" placeholder="مهارت جدید (مثلاً: FastAPI، طراحی رابط کاربری)...">
+                            <button type="button" class="btn-primary" id="addSkillBtn">افزودن</button>
+                        </div>
+                        <div class="skills-tags-wrap" id="skillsTagsWrap"></div>
+                    </div>
+                </div>
+
+                <!-- مرحله ۳ -->
+                <div class="wizard-pane" data-pane="3">
+                    <div class="form-group">
+                        <label for="profCapacity">ظرفیت زمانی روزانه (ساعت در روز)</label>
+                        <input type="number" class="modal-input" id="profCapacity" min="1" max="16" value="7">
+                    </div>
+                    <div class="form-group">
+                        <label for="profGoals">اهداف فردی و برنامه کاری (Goals & Work Habits)</label>
+                        <textarea class="modal-textarea" id="profGoals" placeholder="اهداف و برنامه کاری خود را بنویسید..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <div class="modal-footer-actions">
+                    <button type="button" class="btn-secondary" id="wizardPrevBtn">مرحله قبل</button>
+                    <button type="button" class="btn-primary" id="wizardNextBtn">مرحله بعد</button>
+                    <button type="button" class="btn-primary" id="wizardSaveBtn" style="display:none;">ذخیره پروفایل</button>
+                </div>
+                <button type="button" class="btn-secondary" id="cancelProfileWizardBtn">انصراف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال مدیریت سازمان و دپارتمان‌ها -->
+    <div class="modal-overlay" id="orgModal" role="dialog" aria-modal="true" aria-labelledby="orgModalTitle">
+        <div class="modal-card wide-modal-card">
+            <div class="modal-header">
+                <h3 id="orgModalTitle">مدیریت سازمان، دپارتمان‌ها و اهداف کلان</h3>
+                <button type="button" class="icon-btn icon-btn--modal" id="closeOrgModalBtn" aria-label="بستن">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="orgNameInput">نام سازمان</label>
+                        <input type="text" class="modal-input" id="orgNameInput" placeholder="نام سازمان...">
+                    </div>
+                    <div class="form-group">
+                        <label for="orgGoalInput">هدف استراتژیک سازمان</label>
+                        <input type="text" class="modal-input" id="orgGoalInput" placeholder="هدف کلان سازمان...">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>افزودن دپارتمان جدید به ساختار سازمان</label>
+                    <div class="inline-add-row">
+                        <input type="text" class="modal-input" id="newDeptName" placeholder="نام دپارتمان (مثلاً: دپارتمان هوش مصنوعی)...">
+                        <input type="text" class="modal-input" id="newDeptManager" placeholder="مدیر دپارتمان...">
+                        <button type="button" class="btn-primary" id="addDeptBtn">افزودن</button>
+                    </div>
+                </div>
+
+                <div class="dept-list" id="deptListWrap"></div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-primary" id="saveOrgBtn">ذخیره اطلاعات سازمان</button>
+                <button type="button" class="btn-secondary" id="cancelOrgModalBtn">بستن</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال نوتیفیکیشن‌های سیستم -->
+    <div class="notif-backdrop" id="notifBackdrop" role="dialog" aria-modal="true" aria-labelledby="notifModalTitle">
+        <div class="notif-modal">
+            <div class="notif-modal-header">
+                <div class="notif-modal-title" id="notifModalTitle">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    <span>نوتیفیکیشن‌های سیستم</span>
+                </div>
+                <button type="button" class="notif-clear-btn" id="clearAllNotifsBtn">پاک کردن همه</button>
+            </div>
+
+            <div class="notif-list" id="notifList"></div>
+
+            <div class="notif-modal-footer">
+                <button type="button" class="btn-primary" id="closeNotifModalBtn">بستن</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- دکمه شناور و پنجره متحرک + قابل جابه‌جایی چت هوش مصنوعی -->
+    <button type="button" class="ai-fab-btn" id="aiFabBtn" aria-label="پشتیبانی و چت هوشمند" title="پشتیبانی اودیسئوس">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="8" width="18" height="12" rx="4"></rect>
+            <path d="M12 2v6"></path>
+            <circle cx="9" cy="14" r="1.2" fill="currentColor"></circle>
+            <circle cx="15" cy="14" r="1.2" fill="currentColor"></circle>
+        </svg>
+    </button>
+
+    <div class="ai-chat-window" id="aiChatWindow" role="dialog" aria-label="پشتیبان هوشمند اودیسئوس">
+        <div class="ai-chat-header" id="aiChatHeader">
+            <div class="ai-chat-header-title">
+                <span>⋮⋮</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="8" width="18" height="12" rx="4"></rect>
+                    <path d="M12 2v6"></path>
+                    <circle cx="9" cy="14" r="1.2" fill="currentColor"></circle>
+                    <circle cx="15" cy="14" r="1.2" fill="currentColor"></circle>
+                </svg>
+                <span>تماس با ما (پشتیبان اودیسئوس)</span>
+            </div>
+            <button type="button" class="ai-chat-close" id="aiChatClose" aria-label="بستن چت">✕</button>
+        </div>
+
+        <div class="ai-chat-body" id="aiChatBody">
+            <div class="ai-msg-bot">
+                مشکل، سؤال یا درخواست خود را مطرح کنید؛ دستیار هوشمند اودیسئوس در تمامی صفحات همراه شماست...
+            </div>
+        </div>
+
+        <form class="ai-chat-footer" id="aiChatForm">
+            <input type="text" class="ai-chat-input" id="aiChatInput" placeholder="پیام خود را بنویسید..." autocomplete="off">
+            <button type="submit" class="ai-chat-send" aria-label="ارسال">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </form>
+    </div>
+
+    <div class="od-toast" id="odToast"></div>
+
+    <script>
+        (() => {
+            const avatarBadge = document.getElementById('userAvatarBadge');
+            const odToast = document.getElementById('odToast');
+
+            function showToast(message) {
+                odToast.textContent = message;
+                odToast.classList.add('show');
+                clearTimeout(showToast._timer);
+                showToast._timer = setTimeout(() => odToast.classList.remove('show'), 2600);
+            }
+
+            function handleLogout() {
+                localStorage.removeItem('odysseus_token');
+                localStorage.removeItem('access_token');
+                localStorage.removeItem('odysseus_user');
+                window.location.href = 'login.html';
+            }
+
+            // ================= ۱. کنترل منوی کشویی (سایدبار) =================
+            const menuToggle = document.getElementById('menuToggle');
+            const menuClose = document.getElementById('menuClose');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            const sidebarSettingsLink = document.getElementById('sidebarSettingsLink');
+            const sidebarLogoutLink = document.getElementById('sidebarLogoutLink');
+
+            function setMenuState(open) {
+                sidebar.classList.toggle('active', open);
+                sidebarOverlay.classList.toggle('active', open);
+            }
+
+            menuToggle.addEventListener('click', () => setMenuState(true));
+            menuClose.addEventListener('click', () => setMenuState(false));
+            sidebarOverlay.addEventListener('click', () => setMenuState(false));
+
+            sidebarLogoutLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                handleLogout();
+            });
+
+            // ================= ۲. سوئیچ فضای عمومی / شخصی (داشبورد آف / آن) =================
+            const workspaceSwitch = document.getElementById('personalWorkspaceSwitch');
+            const workspaceToggleWrap = document.getElementById('workspaceToggleWrap');
+            const viewPublic = document.getElementById('viewPublicDashboard');
+            const viewPersonal = document.getElementById('viewPersonalDashboard');
+
+            function applyWorkspaceMode(isPersonal, updateUrl = true) {
+                workspaceSwitch.checked = isPersonal;
+                viewPublic.classList.toggle('hidden', isPersonal);
+                viewPersonal.classList.toggle('hidden', !isPersonal);
+                workspaceToggleWrap.classList.toggle('active', isPersonal);
+                workspaceToggleWrap.title = isPersonal ? 'بازگشت به فضای عمومی' : 'ورود به فضای شخصی';
+                document.title = isPersonal ? 'پروژه‌های شخصی | اودیسئوس' : 'داشبورد اودیسئوس';
+
+                if (updateUrl && window.history && window.history.replaceState) {
+                    try {
+                        const url = new URL(window.location.href);
+                        if (isPersonal) {
+                            url.searchParams.set('mode', 'personal');
+                        } else {
+                            url.searchParams.delete('mode');
+                        }
+                        window.history.replaceState({}, '', url.toString());
+                    } catch (_) {}
+                }
+            }
+
+            const initialParams = new URLSearchParams(window.location.search);
+            applyWorkspaceMode(initialParams.get('mode') === 'personal', false);
+
+            workspaceSwitch.addEventListener('change', (e) => {
+                applyWorkspaceMode(e.target.checked, true);
+            });
+
+            // ================= ۳. مودال تنظیمات و تغییر تم (روشن / تاریک) =================
+            const settingsModal = document.getElementById('settingsModal');
+            const closeSettingsModalBtn = document.getElementById('closeSettingsModalBtn');
+            const doneSettingsModalBtn = document.getElementById('doneSettingsModalBtn');
+            const themeSwitchInput = document.getElementById('themeSwitchInput');
+            const settingsThemeIcon = document.getElementById('settingsThemeIcon');
+
+            const MOON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+            const SUN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
+
+            let isDark = localStorage.getItem('odysseus_theme') === 'dark';
+
+            function applyTheme(dark) {
+                isDark = dark;
+                themeSwitchInput.checked = dark;
+                if (dark) {
+                    document.body.setAttribute('data-theme', 'dark');
+                    settingsThemeIcon.innerHTML = SUN_SVG;
+                } else {
+                    document.body.removeAttribute('data-theme');
+                    settingsThemeIcon.innerHTML = MOON_SVG;
+                }
+                localStorage.setItem('odysseus_theme', dark ? 'dark' : 'light');
+            }
+
+            applyTheme(isDark);
+
+            themeSwitchInput.addEventListener('change', (e) => {
+                applyTheme(e.target.checked);
+            });
+
+            function openSettingsModal() {
+                setMenuState(false);
+                settingsModal.classList.add('active');
+            }
+
+            function closeSettingsModal() {
+                settingsModal.classList.remove('active');
+            }
+
+            sidebarSettingsLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                openSettingsModal();
+            });
+            closeSettingsModalBtn.addEventListener('click', closeSettingsModal);
+            doneSettingsModalBtn.addEventListener('click', closeSettingsModal);
+            settingsModal.addEventListener('click', (e) => {
+                if (e.target === settingsModal) closeSettingsModal();
+            });
+
+            // ================= ۴. پاپ‌آپ ایجاد پروژه =================
+            const createModal = document.getElementById('createProjectModal');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalOrgLabel = document.getElementById('modalOrgLabel');
+            const modalOrgSelect = document.getElementById('modalOrgSelect');
+            const projectTitleInput = document.getElementById('projectTitleInput');
+
+            function openModal(mode) {
+                if (mode === 'personal') {
+                    modalTitle.textContent = 'ایجاد پروژه شخصی جدید';
+                    modalOrgLabel.textContent = 'سازمان (فضای کاری)';
+                    modalOrgSelect.innerHTML = '<option value="personal">شخصی (فقط برای خودم)</option>';
+                } else {
+                    modalTitle.textContent = 'ایجاد پروژه جدید';
+                    modalOrgLabel.textContent = 'سازمان';
+                    modalOrgSelect.innerHTML = '<option value="personal">شخصی</option><option value="team">تیم طراحی</option><option value="tech">تیم فنی</option>';
+                }
+                projectTitleInput.value = '';
+                createModal.classList.add('active');
+                setTimeout(() => projectTitleInput.focus(), 50);
+            }
+
+            function closeModal() {
+                createModal.classList.remove('active');
+            }
+
+            document.querySelectorAll('.js-open-create-modal').forEach((card) => {
+                const mode = card.getAttribute('data-mode');
+                card.addEventListener('click', () => openModal(mode));
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openModal(mode);
+                    }
+                });
+            });
+
+            closeModalBtn.addEventListener('click', closeModal);
+            createModal.addEventListener('click', (e) => {
+                if (e.target === createModal) closeModal();
+            });
+
+            // ================= ۵. نوتیفیکیشن‌ها و نقطه قرمز =================
+            let notifs = [
+                { id: 1, title: 'هسته هوش مصنوعی Odysseus Core برای پروژه اصلی فعال شد.', time: '۱۰ دقیقه پیش' },
+                { id: 2, title: 'آرمان محمدی تسک «طراحی مدل‌های SQLAlchemy» را به حالت انجام‌شده منتقل کرد.', time: '۱ ساعت پیش' },
+                { id: 3, title: 'یادآوری: جلسه بررسی نقشه راه فاز دوم فردا ساعت ۱۱:۰۰.', time: 'دیروز' }
+            ];
+
+            const notifBellBtn = document.getElementById('notifBellBtn');
+            const notifRedDot = document.getElementById('notifRedDot');
+            const notifBackdrop = document.getElementById('notifBackdrop');
+            const notifList = document.getElementById('notifList');
+            const clearAllNotifsBtn = document.getElementById('clearAllNotifsBtn');
+            const closeNotifModalBtn = document.getElementById('closeNotifModalBtn');
+
+            function syncNotifs() {
+                notifRedDot.classList.toggle('active', notifs.length > 0);
+                if (notifs.length === 0) {
+                    notifList.innerHTML = '<div class="notif-empty">نوتیفیکیشنی وجود ندارد.</div>';
+                    return;
+                }
+                notifList.innerHTML = notifs.map((item) => `
+                    <div class="notif-item">
+                        <div class="notif-item-title">${item.title}</div>
+                        <div class="notif-item-time">${item.time}</div>
+                        <button type="button" class="notif-item-del" data-id="${item.id}" aria-label="حذف نوتیفیکیشن">✕</button>
+                    </div>
+                `).join('');
+            }
+
+            function openNotifModal() {
+                syncNotifs();
+                notifBackdrop.classList.add('active');
+            }
+
+            function closeNotifModal() {
+                notifBackdrop.classList.remove('active');
+            }
+
+            notifList.addEventListener('click', (e) => {
+                const delBtn = e.target.closest('.notif-item-del');
+                if (!delBtn) return;
+                const id = Number(delBtn.getAttribute('data-id'));
+                notifs = notifs.filter((n) => n.id !== id);
+                syncNotifs();
+            });
+
+            clearAllNotifsBtn.addEventListener('click', () => {
+                notifs = [];
+                syncNotifs();
+            });
+
+            notifBellBtn.addEventListener('click', openNotifModal);
+            closeNotifModalBtn.addEventListener('click', closeNotifModal);
+            notifBackdrop.addEventListener('click', (e) => {
+                if (e.target === notifBackdrop) closeNotifModal();
+            });
+
+            syncNotifs();
+
+            // ================= ۶. چت هوش مصنوعی متحرک و قابل جابه‌جایی =================
+            const aiFabBtn = document.getElementById('aiFabBtn');
+            const aiChatWindow = document.getElementById('aiChatWindow');
+            const aiChatHeader = document.getElementById('aiChatHeader');
+            const aiChatClose = document.getElementById('aiChatClose');
+            const aiChatForm = document.getElementById('aiChatForm');
+            const aiChatInput = document.getElementById('aiChatInput');
+            const aiChatBody = document.getElementById('aiChatBody');
+
+            function toggleAiChat() {
+                const willOpen = !aiChatWindow.classList.contains('open');
+                aiChatWindow.classList.toggle('open', willOpen);
+
+                if (willOpen) {
+                    const fabRect = aiFabBtn.getBoundingClientRect();
+                    const winWidth = aiChatWindow.offsetWidth || 370;
+                    const winHeight = aiChatWindow.offsetHeight || 460;
+
+                    let winLeft = fabRect.right - winWidth;
+                    winLeft = Math.max(16, Math.min(winLeft, window.innerWidth - winWidth - 16));
+
+                    let winTop = fabRect.top - winHeight - 12;
+                    if (winTop < 16) {
+                        winTop = Math.min(fabRect.bottom + 12, window.innerHeight - winHeight - 16);
+                    }
+                    winTop = Math.max(16, winTop);
+
+                    aiChatWindow.style.left = winLeft + 'px';
+                    aiChatWindow.style.top = winTop + 'px';
+                    aiChatWindow.style.right = 'auto';
+                    aiChatWindow.style.bottom = 'auto';
+
+                    setTimeout(() => aiChatInput.focus(), 60);
+                }
+            }
+
+            aiChatClose.addEventListener('pointerdown', (e) => e.stopPropagation());
+            aiChatClose.addEventListener('click', (e) => {
+                e.stopPropagation();
+                aiChatWindow.classList.remove('open');
+            });
+
+            function enablePointerDrag(handleEl, targetEl, onTap) {
+                let active = false;
+                let moved = false;
+                let startX = 0;
+                let startY = 0;
+                let offsetX = 0;
+                let offsetY = 0;
+
+                handleEl.addEventListener('pointerdown', (e) => {
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
+                    if (e.target.closest('#aiChatClose')) return;
+
+                    active = true;
+                    moved = false;
+                    startX = e.clientX;
+                    startY = e.clientY;
+
+                    const rect = targetEl.getBoundingClientRect();
+                    targetEl.style.left = rect.left + 'px';
+                    targetEl.style.top = rect.top + 'px';
+                    targetEl.style.right = 'auto';
+                    targetEl.style.bottom = 'auto';
+
+                    offsetX = e.clientX - rect.left;
+                    offsetY = e.clientY - rect.top;
+                    targetEl.classList.add('dragging');
+
+                    if (handleEl.setPointerCapture) {
+                        handleEl.setPointerCapture(e.pointerId);
+                    }
+                });
+
+                handleEl.addEventListener('pointermove', (e) => {
+                    if (!active) return;
+                    if (Math.abs(e.clientX - startX) > 6 || Math.abs(e.clientY - startY) > 6) {
+                        moved = true;
+                    }
+                    if (!moved) return;
+
+                    const maxX = Math.max(0, window.innerWidth - targetEl.offsetWidth);
+                    const maxY = Math.max(0, window.innerHeight - targetEl.offsetHeight);
+                    targetEl.style.left = Math.max(0, Math.min(e.clientX - offsetX, maxX)) + 'px';
+                    targetEl.style.top = Math.max(0, Math.min(e.clientY - offsetY, maxY)) + 'px';
+                });
+
+                function endPointer(e) {
+                    if (!active) return;
+                    active = false;
+                    targetEl.classList.remove('dragging');
+                    if (handleEl.releasePointerCapture && handleEl.hasPointerCapture && handleEl.hasPointerCapture(e.pointerId)) {
+                        handleEl.releasePointerCapture(e.pointerId);
+                    }
+                    if (!moved && typeof onTap === 'function') {
+                        onTap();
+                    }
+                }
+
+                handleEl.addEventListener('pointerup', endPointer);
+                handleEl.addEventListener('pointercancel', endPointer);
+            }
+
+            enablePointerDrag(aiFabBtn, aiFabBtn, toggleAiChat);
+            enablePointerDrag(aiChatHeader, aiChatWindow, null);
+
+            aiChatForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const msg = aiChatInput.value.trim();
+                if (!msg) return;
+
+                const userEl = document.createElement('div');
+                userEl.className = 'ai-msg-user';
+                userEl.textContent = msg;
+                aiChatBody.appendChild(userEl);
+                aiChatInput.value = '';
+                aiChatBody.scrollTop = aiChatBody.scrollHeight;
+
+                setTimeout(() => {
+                    const botEl = document.createElement('div');
+                    botEl.className = 'ai-msg-bot';
+                    botEl.textContent = 'پیام شما ثبت شد؛ دستیار هوشمند اودیسئوس در حال بررسی است.';
+                    aiChatBody.appendChild(botEl);
+                    aiChatBody.scrollTop = aiChatBody.scrollHeight;
+                }, 450);
+            });
+
+            // ================= ۷. منوی پروفایل، ویزارد ۳ مرحله‌ای، سازمان و خروج =================
+            const accountDropdown = document.getElementById('accountDropdown');
+            const dropdownUserName = document.getElementById('dropdownUserName');
+            const dropdownUserMeta = document.getElementById('dropdownUserMeta');
+            const openProfileWizardBtn = document.getElementById('openProfileWizardBtn');
+            const openOrgModalBtn = document.getElementById('openOrgModalBtn');
+            const logoutAccountBtn = document.getElementById('logoutAccountBtn');
+
+            const profileWizardModal = document.getElementById('profileWizardModal');
+            const closeProfileWizardBtn = document.getElementById('closeProfileWizardBtn');
+            const cancelProfileWizardBtn = document.getElementById('cancelProfileWizardBtn');
+            const wizardPrevBtn = document.getElementById('wizardPrevBtn');
+            const wizardNextBtn = document.getElementById('wizardNextBtn');
+            const wizardSaveBtn = document.getElementById('wizardSaveBtn');
+            const stepPills = document.querySelectorAll('.wizard-step-pill');
+            const wizardPanes = document.querySelectorAll('.wizard-pane');
+
+            const profName = document.getElementById('profName');
+            const profEmail = document.getElementById('profEmail');
+            const profRole = document.getElementById('profRole');
+            const profDept = document.getElementById('profDept');
+            const profLevel = document.getElementById('profLevel');
+            const profCapacity = document.getElementById('profCapacity');
+            const profGoals = document.getElementById('profGoals');
+            const profSkillInput = document.getElementById('profSkillInput');
+            const addSkillBtn = document.getElementById('addSkillBtn');
+            const skillsTagsWrap = document.getElementById('skillsTagsWrap');
+
+            const orgModal = document.getElementById('orgModal');
+            const closeOrgModalBtn = document.getElementById('closeOrgModalBtn');
+            const cancelOrgModalBtn = document.getElementById('cancelOrgModalBtn');
+            const saveOrgBtn = document.getElementById('saveOrgBtn');
+            const orgNameInput = document.getElementById('orgNameInput');
+            const orgGoalInput = document.getElementById('orgGoalInput');
+            const newDeptName = document.getElementById('newDeptName');
+            const newDeptManager = document.getElementById('newDeptManager');
+            const addDeptBtn = document.getElementById('addDeptBtn');
+            const deptListWrap = document.getElementById('deptListWrap');
+
+            const defaultOrg = {
+                name: 'سازمان فناوری اودیسئوس',
+                goal: 'هوشمندسازی عملیات و افزایش ۴۰ درصدی بهره‌وری تیم‌های چابک',
+                departments: [
+                    { id: 1, name: 'تیم فنی و مهندسی', manager: 'Aylin', members: 6 },
+                    { id: 2, name: 'تیم طراحی محصول', manager: 'نیکا رحیمی', members: 4 },
+                    { id: 3, name: 'دپارتمان هوش مصنوعی', manager: 'آرمان محمدی', members: 3 }
+                ]
+            };
+
+            const defaultProfile = {
+                name: 'Aylin',
+                email: 'aylin.google@odysseus.ir',
+                role: 'مدیر پروژه (Manager)',
+                department: 'تیم فنی و مهندسی',
+                level: 'Senior / ارشد',
+                capacity: 7,
+                skills: ['Python', 'FastAPI', 'مدیریت محصول', 'طراحی سیستم', 'AI Prompting'],
+                goals: 'تحویل نسخه اول پلتفرم SaaS اودیسئوس و بهینه‌سازی تخصیص تسک‌ها با هوش مصنوعی'
+            };
+
+            let orgData = (() => {
+                try { return JSON.parse(localStorage.getItem('odysseus_org')) || defaultOrg; }
+                catch (_) { return defaultOrg; }
+            })();
+
+            let profileData = (() => {
+                try {
+                    const savedProfile = JSON.parse(localStorage.getItem('odysseus_profile'));
+                    if (savedProfile) return savedProfile;
+                    const storedUser = JSON.parse(localStorage.getItem('odysseus_user'));
+                    if (storedUser) {
+                        return {
+                            ...defaultProfile,
+                            name: storedUser.name || defaultProfile.name,
+                            email: storedUser.email || defaultProfile.email
+                        };
+                    }
+                    return defaultProfile;
+                } catch (_) {
+                    return defaultProfile;
+                }
+            })();
+
+            let tempSkills = [...profileData.skills];
+            let currentStep = 1;
+
+            function syncAccountHeaderUI() {
+                const displayName = (profileData.name || 'Aylin').trim();
+                const shortRole = (profileData.role || '').split('(')[0].trim();
+                avatarBadge.textContent = displayName.charAt(0).toUpperCase();
+                avatarBadge.title = displayName;
+                dropdownUserName.textContent = displayName;
+                dropdownUserMeta.textContent = `${shortRole} | ${profileData.department}`;
+            }
+
+            function syncDepartmentOptions() {
+                const depts = orgData.departments.map((d) => d.name);
+                if (profileData.department && !depts.includes(profileData.department)) {
+                    depts.unshift(profileData.department);
+                }
+                profDept.innerHTML = depts.map((name) => `<option value="${name}">${name}</option>`).join('');
+                profDept.value = profileData.department;
+            }
+
+            function renderSkills() {
+                skillsTagsWrap.innerHTML = tempSkills.map((skill, idx) => `
+                    <span class="skill-chip">
+                        <span>${skill}</span>
+                        <button type="button" data-skill-idx="${idx}" aria-label="حذف مهارت">×</button>
+                    </span>
+                `).join('');
+            }
+
+            function renderDepartments() {
+                deptListWrap.innerHTML = orgData.departments.map((dept) => `
+                    <div class="dept-card">
+                        <div>
+                            <div class="dept-card-name">${dept.name}</div>
+                            <div class="dept-card-sub">مدیر دپارتمان: ${dept.manager || 'تعیین‌نشده'} | تعداد اعضا: ${dept.members} نفر</div>
+                        </div>
+                        <button type="button" class="dept-del-btn" data-dept-id="${dept.id}" aria-label="حذف دپارتمان">✕</button>
+                    </div>
+                `).join('');
+            }
+
+            function setWizardStep(step) {
+                currentStep = Math.max(1, Math.min(3, step));
+                stepPills.forEach((pill) => {
+                    const s = Number(pill.getAttribute('data-step'));
+                    pill.classList.toggle('active', s === currentStep);
+                    pill.classList.toggle('done', s < currentStep);
+                });
+                wizardPanes.forEach((pane) => {
+                    pane.classList.toggle('active', Number(pane.getAttribute('data-pane')) === currentStep);
+                });
+                wizardPrevBtn.style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+                wizardNextBtn.style.display = currentStep === 3 ? 'none' : 'inline-block';
+                wizardSaveBtn.style.display = currentStep === 3 ? 'inline-block' : 'none';
+            }
+
+            function openProfileWizard() {
+                accountDropdown.classList.remove('open');
+                syncDepartmentOptions();
+                profName.value = profileData.name;
+                profEmail.value = profileData.email;
+                profRole.value = profileData.role;
+                profDept.value = profileData.department;
+                profLevel.value = profileData.level;
+                profCapacity.value = profileData.capacity;
+                profGoals.value = profileData.goals;
+                tempSkills = [...profileData.skills];
+                renderSkills();
+                setWizardStep(1);
+                profileWizardModal.classList.add('active');
+            }
+
+            function closeProfileWizard() {
+                profileWizardModal.classList.remove('active');
+            }
+
+            function openOrgModal() {
+                accountDropdown.classList.remove('open');
+                orgNameInput.value = orgData.name;
+                orgGoalInput.value = orgData.goal;
+                renderDepartments();
+                orgModal.classList.add('active');
+            }
+
+            function closeOrgModal() {
+                orgModal.classList.remove('active');
+            }
+
+            avatarBadge.addEventListener('click', (e) => {
+                e.stopPropagation();
+                accountDropdown.classList.toggle('open');
+            });
+
+            avatarBadge.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    accountDropdown.classList.toggle('open');
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#accountDropdown') && !e.target.closest('#userAvatarBadge')) {
+                    accountDropdown.classList.remove('open');
+                }
+            });
+
+            openProfileWizardBtn.addEventListener('click', openProfileWizard);
+            openOrgModalBtn.addEventListener('click', openOrgModal);
+            logoutAccountBtn.addEventListener('click', handleLogout);
+
+            stepPills.forEach((pill) => {
+                pill.addEventListener('click', () => setWizardStep(Number(pill.getAttribute('data-step'))));
+            });
+            wizardPrevBtn.addEventListener('click', () => setWizardStep(currentStep - 1));
+            wizardNextBtn.addEventListener('click', () => setWizardStep(currentStep + 1));
+            closeProfileWizardBtn.addEventListener('click', closeProfileWizard);
+            cancelProfileWizardBtn.addEventListener('click', closeProfileWizard);
+            profileWizardModal.addEventListener('click', (e) => {
+                if (e.target === profileWizardModal) closeProfileWizard();
+            });
+
+            function addSkillItem() {
+                const val = profSkillInput.value.trim();
+                if (!val || tempSkills.includes(val)) return;
+                tempSkills.push(val);
+                profSkillInput.value = '';
+                renderSkills();
+            }
+
+            addSkillBtn.addEventListener('click', addSkillItem);
+            profSkillInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addSkillItem();
+                }
+            });
+
+            skillsTagsWrap.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-skill-idx]');
+                if (!btn) return;
+                tempSkills.splice(Number(btn.getAttribute('data-skill-idx')), 1);
+                renderSkills();
+            });
+
+            wizardSaveBtn.addEventListener('click', () => {
+                profileData = {
+                    name: profName.value.trim() || 'Aylin',
+                    email: profEmail.value.trim(),
+                    role: profRole.value,
+                    department: profDept.value,
+                    level: profLevel.value,
+                    capacity: Number(profCapacity.value) || 7,
+                    skills: [...tempSkills],
+                    goals: profGoals.value.trim()
+                };
+                localStorage.setItem('odysseus_profile', JSON.stringify(profileData));
+                try {
+                    const existingUser = JSON.parse(localStorage.getItem('odysseus_user')) || {};
+                    localStorage.setItem('odysseus_user', JSON.stringify({
+                        ...existingUser,
+                        name: profileData.name,
+                        email: profileData.email
+                    }));
+                } catch (_) {}
+                syncAccountHeaderUI();
+                closeProfileWizard();
+                showToast('اطلاعات پروفایل با موفقیت ذخیره شد.');
+            });
+
+            addDeptBtn.addEventListener('click', () => {
+                const dName = newDeptName.value.trim();
+                if (!dName) return;
+                orgData.departments.push({
+                    id: Date.now(),
+                    name: dName,
+                    manager: newDeptManager.value.trim() || profileData.name,
+                    members: 1
+                });
+                newDeptName.value = '';
+                newDeptManager.value = '';
+                renderDepartments();
+            });
+
+            deptListWrap.addEventListener('click', (e) => {
+                const delBtn = e.target.closest('.dept-del-btn');
+                if (!delBtn) return;
+                const id = Number(delBtn.getAttribute('data-dept-id'));
+                orgData.departments = orgData.departments.filter((d) => d.id !== id);
+                renderDepartments();
+            });
+
+            saveOrgBtn.addEventListener('click', () => {
+                orgData.name = orgNameInput.value.trim() || defaultOrg.name;
+                orgData.goal = orgGoalInput.value.trim();
+                localStorage.setItem('odysseus_org', JSON.stringify(orgData));
+                syncDepartmentOptions();
+                closeOrgModal();
+                showToast('اطلاعات سازمان و دپارتمان‌ها ذخیره شد.');
+            });
+
+            closeOrgModalBtn.addEventListener('click', closeOrgModal);
+            cancelOrgModalBtn.addEventListener('click', closeOrgModal);
+            orgModal.addEventListener('click', (e) => {
+                if (e.target === orgModal) closeOrgModal();
+            });
+
+            syncAccountHeaderUI();
+// ================= اتصال داشبورد به بک‌اند FastAPI =================
+            const API_BASE = 'http://127.0.0.1:8000';
+
+            function getAuthToken() {
+                return (
+                    localStorage.getItem('odysseus_token') ||
+                    localStorage.getItem('access_token') ||
+                    ''
+                );
+            }
+
+            async function apiRequest(path, options = {}) {
+                const token = getAuthToken();
+                const headers = {
+                    'Content-Type': 'application/json',
+                    ...(options.headers || {})
+                };
+                if (token) {
+                    headers['Authorization'] = `Bearer ${token}`;
+                }
+
+                const res = await fetch(`${API_BASE}${path}`, {
+                    ...options,
+                    headers
+                });
+
+                if (res.status === 401) {
+                    localStorage.removeItem('odysseus_token');
+                    localStorage.removeItem('access_token');
+                    window.location.href = 'login.html';
+                    throw new Error('Unauthorized');
+                }
+
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.detail || `HTTP ${res.status}`);
+                }
+
+                return res.json();
+            }
+
+            function renderBackendProjects(projects, targetGrid, mode) {
+                const createCard = targetGrid.querySelector('.create-task-card');
+                targetGrid.querySelectorAll('.js-api-project-card').forEach((el) => el.remove());
+
+                projects.forEach((proj) => {
+                    const card = document.createElement('div');
+                    card.className = 'task-card js-api-project-card';
+                    card.innerHTML = `
+                        <div class="task-header">
+                            <span class="task-title">${proj.title}</span>
+                            <button type="button" class="icon-btn icon-btn--modal js-del-project" data-id="${proj.id}" data-mode="${mode}" aria-label="حذف پروژه">✕</button>
+                        </div>
+                        <div class="task-meta">
+                            <span class="task-badge">${proj.org_label || (mode === 'personal' ? 'خصوصی' : 'عمومی')}</span>
+                            <span class="notif-item-time">#${proj.id}</span>
+                        </div>
+                    `;
+                    targetGrid.insertBefore(card, createCard);
+                });
+            }
+
+            async function loadProjectsFromBackend() {
+                if (!getAuthToken()) return;
+                const publicGrid = viewPublic.querySelector('.task-grid');
+                const personalGrid = viewPersonal.querySelector('.task-grid');
+
+                const [pubList, persList] = await Promise.all([
+                    apiRequest('/api/projects?mode=public'),
+                    apiRequest('/api/projects?mode=personal')
+                ]);
+
+                renderBackendProjects(pubList, publicGrid, 'public');
+                renderBackendProjects(persList, personalGrid, 'personal');
+            }
+
+            async function hydrateDashboardFromBackend() {
+                if (!getAuthToken()) {
+                    showToast('توکن ورود پیدا نشد؛ از حالت نمایشی استفاده می‌شود.');
+                    return;
+                }
+
+                try {
+                    const [me, org, backendNotifs, chatHistory] = await Promise.all([
+                        apiRequest('/api/profile/me'),
+                        apiRequest('/api/org'),
+                        apiRequest('/api/notifications'),
+                        apiRequest('/api/ai/messages')
+                    ]);
+
+                    profileData = {
+                        name: me.name || 'Aylin',
+                        email: me.email || '',
+                        role: me.role || 'مدیر پروژه (Manager)',
+                        department: me.department || 'تیم فنی و مهندسی',
+                        level: me.level || 'Senior / ارشد',
+                        capacity: me.capacity || 7,
+                        skills: Array.isArray(me.skills) ? me.skills : [],
+                        goals: me.goals || ''
+                    };
+                    localStorage.setItem('odysseus_profile', JSON.stringify(profileData));
+                    syncAccountHeaderUI();
+
+                    if (me.theme === 'dark' || me.theme === 'light') {
+                        applyTheme(me.theme === 'dark');
+                    }
+
+                    orgData = {
+                        name: org.name || defaultOrg.name,
+                        goal: org.goal || '',
+                        departments: Array.isArray(org.departments) ? org.departments : []
+                    };
+                    localStorage.setItem('odysseus_org', JSON.stringify(orgData));
+                    syncDepartmentOptions();
+
+                    notifs = backendNotifs.map((n) => ({
+                        id: n.id,
+                        title: n.title,
+                        time: 'ثبت‌شده در سرور'
+                    }));
+                    syncNotifs();
+
+                    if (Array.isArray(chatHistory) && chatHistory.length > 0) {
+                        aiChatBody.innerHTML = '';
+                        chatHistory.forEach((m) => {
+                            const bubble = document.createElement('div');
+                            bubble.className = m.sender === 'user' ? 'ai-msg-user' : 'ai-msg-bot';
+                            bubble.textContent = m.content;
+                            aiChatBody.appendChild(bubble);
+                        });
+                        aiChatBody.scrollTop = aiChatBody.scrollHeight;
+                    }
+
+                    await loadProjectsFromBackend();
+                } catch (err) {
+                    if (err.message !== 'Unauthorized') {
+                        showToast('ارتباط با بک‌اند برقرار نشد؛ سرور را بررسی کنید.');
+                    }
+                }
+            }
+
+            // ذخیره پروفایل در بک‌اند
+            wizardSaveBtn.addEventListener('click', async () => {
+                if (!getAuthToken()) return;
+                const payload = {
+                    name: profName.value.trim() || 'Aylin',
+                    email: profEmail.value.trim(),
+                    role: profRole.value,
+                    department: profDept.value,
+                    level: profLevel.value,
+                    capacity: Number(profCapacity.value) || 7,
+                    skills: [...tempSkills],
+                    goals: profGoals.value.trim()
+                };
+                try {
+                    const updated = await apiRequest('/api/profile/me', {
+                        method: 'PUT',
+                        body: JSON.stringify(payload)
+                    });
+                    profileData = {
+                        ...profileData,
+                        ...updated,
+                        skills: Array.isArray(updated.skills) ? updated.skills : [...tempSkills]
+                    };
+                    localStorage.setItem('odysseus_profile', JSON.stringify(profileData));
+                    syncAccountHeaderUI();
+                    closeProfileWizard();
+                    showToast('پروفایل در دیتابیس ذخیره شد.');
+                } catch (err) {
+                    showToast(err.message || 'خطا در ذخیره پروفایل');
+                }
+            });
+
+            // همگام‌سازی تم با بک‌اند
+            themeSwitchInput.addEventListener('change', async () => {
+                if (!getAuthToken()) return;
+                try {
+                    await apiRequest('/api/settings/theme', {
+                        method: 'PATCH',
+                        body: JSON.stringify({ theme: isDark ? 'dark' : 'light' })
+                    });
+                } catch (_) {}
+            });
+
+            // ایجاد و حذف پروژه در بک‌اند
+            const createSubmitBtn = createModal.querySelector('.modal-footer .btn-primary');
+            createSubmitBtn.addEventListener('click', async () => {
+                const title = projectTitleInput.value.trim();
+                if (!title) {
+                    showToast('عنوان پروژه را وارد کنید.');
+                    return;
+                }
+                if (!getAuthToken()) return;
+                const isPersonalView = !viewPersonal.classList.contains('hidden');
+                try {
+                    await apiRequest('/api/projects', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            title,
+                            mode: isPersonalView ? 'personal' : 'public',
+                            org_label: modalOrgSelect.options[modalOrgSelect.selectedIndex]?.text || 'شخصی'
+                        })
+                    });
+                    closeModal();
+                    await loadProjectsFromBackend();
+                    showToast('پروژه جدید ایجاد شد.');
+                } catch (err) {
+                    showToast(err.message || 'خطا در ساخت پروژه');
+                }
+            });
+
+            document.querySelector('main').addEventListener('click', async (e) => {
+                const delBtn = e.target.closest('.js-del-project');
+                if (!delBtn || !getAuthToken()) return;
+                const id = Number(delBtn.getAttribute('data-id'));
+                try {
+                    await apiRequest(`/api/projects/${id}`, { method: 'DELETE' });
+                    await loadProjectsFromBackend();
+                    showToast('پروژه حذف شد.');
+                } catch (err) {
+                    showToast(err.message || 'خطا در حذف پروژه');
+                }
+            });
+
+            hydrateDashboardFromBackend();
+            // ================= ۸. بستن تمام پنجره‌ها با کلید Escape =================
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal();
+                    closeSettingsModal();
+                    closeNotifModal();
+                    setMenuState(false);
+                    aiChatWindow.classList.remove('open');
+                    accountDropdown.classList.remove('open');
+                    closeProfileWizard();
+                    closeOrgModal();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

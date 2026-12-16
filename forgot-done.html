@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>درخواست پردازش شد</title>
+    
+    <!-- ایمپورت فونت‌های درخواستی از گوگل -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Lateef:wght@200;300;400;500;600;700;800&family=Markazi+Text:wght@400..700&family=Parastoo:wght@400..700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* متغیرهای رنگی برای تم روشن (تثبیت شده) */
+        :root {
+            --bg-color: #f3f4f6;
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --card-border: rgba(255, 255, 255, 0.5);
+            --gold-title: #b59a53; 
+            
+            /* رنگ‌های سبز سفارشی */
+            --custom-green-base: #7bb661; 
+            --custom-green-btn-hover: #69a34f;
+            --subtitle-green: #4f7942;
+            
+            --text-main: #1f2937;
+            --text-muted: #4b5563; /* کمی تیره‌تر برای خوانایی بهتر متن طولانی */
+            --shadow-color: rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            font-family: "Parastoo", serif;
+            font-weight: 400;
+        }
+
+        /* هاله‌های نوری پس‌زمینه */
+        .ambient-glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: 0;
+        }
+        .glow-purple {
+            top: -10%;
+            left: -10%;
+            width: 400px;
+            height: 400px;
+            background: rgba(99, 57, 201, 0.12);
+        }
+        .glow-green {
+            bottom: -10%;
+            right: -10%;
+            width: 500px;
+            height: 500px;
+            background: rgba(123, 182, 97, 0.20);
+        }
+
+        /* کارت پیام موفقیت */
+        .success-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 480px; /* فضای کافی برای متن دو خطی */
+            padding: 45px 40px;
+            background: var(--card-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px -10px var(--shadow-color);
+        }
+
+        /* آیکون موفقیت (مدرن و هم‌خوان با تم) */
+        .icon-container {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .success-icon {
+            width: 48px;
+            height: 48px;
+            background-color: rgba(123, 182, 97, 0.15);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--subtitle-green);
+        }
+
+        .success-icon svg {
+            width: 28px;
+            height: 28px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* تیتر و متن */
+        .success-wrapper h1 {
+            color: var(--gold-title);
+            font-family: "Markazi Text", serif;
+            font-size: 38px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        .success-wrapper p {
+            color: var(--text-muted);
+            font-size: 17px;
+            line-height: 1.7;
+            margin-bottom: 35px;
+            font-weight: 500;
+        }
+
+        /* دکمه اکشن (هم‌تراز به انتهای کادر / سمت چپ در حالت راست‌چین) */
+        .action-group {
+            display: flex;
+            justify-content: flex-end; /* دکمه را مانند تصویر مرجع به سمت مخالف هدایت می‌کند */
+        }
+
+        .btn-primary {
+            padding: 12px 32px;
+            background-color: var(--custom-green-base);
+            color: #ffffff;
+            border: none;
+            border-radius: 24px;
+            font-family: "Parastoo", serif;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(123, 182, 97, 0.35);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--custom-green-btn-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(123, 182, 97, 0.45);
+        }
+    </style>
+<link rel="stylesheet" href="assets/shared.css">
+<script src="assets/shared.js" ></script>
+</head>
+<body>
+
+    <div class="ambient-glow glow-purple"></div>
+    <div class="ambient-glow glow-green"></div>
+
+    <div class="success-wrapper">
+        
+        <!-- آیکون مدرن موفقیت -->
+        <div class="icon-container">
+            <div class="success-icon">
+                <svg viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+        </div>
+
+        <h1>درخواست شما پردازش شد.</h1>
+        <p>اگر حسابی با آدرس ایمیل شما وجود داشته باشد، به زودی دستورالعمل‌های بازیابی رمز عبور را دریافت خواهید کرد.</p>
+
+        <!-- دکمه هدایت به لاگین -->
+        <div class="action-group">
+            <a href="login.html" class="btn-primary">ورود</a>
+        </div>
+        
+    </div>
+
+</body>
+</html>

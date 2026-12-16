@@ -1,0 +1,149 @@
+/* Tasky AI widget.
+   NOTE: the only physical left/top usage in the project lives here. The robot is
+   dragged by pointer, and pointer coordinates are viewport coordinates, so
+   --tasky-x / --tasky-y (set from JS) are intentionally physical. */
+
+.tasky-fab {
+  position: fixed;
+  left: var(--tasky-x, 16px);
+  top: var(--tasky-y, 16px);
+  z-index: var(--z-tasky);
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-xl);
+  background: var(--primary);
+  color: var(--text-on-primary);
+  border: 1px solid var(--primary-hover);
+  box-shadow: var(--shadow-md);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tasky-fab:hover {
+  background: var(--primary-hover);
+}
+
+.tasky-fab--dragging {
+  cursor: grabbing;
+}
+
+.tasky-fab .icon {
+  --icon-size: 26px;
+  pointer-events: none;
+}
+
+.tasky-window {
+  position: fixed;
+  left: var(--tasky-window-x, 16px);
+  top: var(--tasky-window-y, 16px);
+  z-index: var(--z-tasky);
+  width: 360px;
+  height: 480px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.tasky-window__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 1px solid var(--border);
+}
+
+.tasky-window__avatar {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  flex-shrink: 0;
+}
+
+.tasky-window__title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.tasky-window__messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  background: var(--bg-subtle);
+}
+
+.tasky-message {
+  max-width: 86%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tasky-message--assistant {
+  align-self: flex-start;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+
+.tasky-message--user {
+  align-self: flex-end;
+  background: var(--primary);
+  color: var(--text-on-primary);
+}
+
+.tasky-message--pending {
+  color: var(--text-muted);
+}
+
+.tasky-window__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) 0;
+}
+
+.tasky-chip {
+  height: 28px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--bg-surface);
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.tasky-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary-text);
+}
+
+.tasky-window__form {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+@media (max-width: 480px) {
+  .tasky-window {
+    width: calc(100vw - 16px);
+    height: min(480px, calc(100dvh - 16px));
+  }
+}

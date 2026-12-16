@@ -1,0 +1,51 @@
+{
+  "common": {
+    "loadFailed": "بارگذاری اطلاعات انجام نشد. لطفاً دوباره تلاش کنید.",
+    "backToDashboard": "بازگشت به داشبورد",
+    "noResults": "موردی یافت نشد.",
+    "retry": "تلاش مجدد",
+    "year": "سال",
+    "month": "ماه",
+    "day": "روز"
+  },
+  "auth": {
+    "emailTaken": "این ایمیل قبلاً ثبت شده است",
+    "phoneTab": "شماره موبایل",
+    "emailTab": "ایمیل و گذرواژه",
+    "phoneLabel": "شماره موبایل",
+    "phonePlaceholder": "۰۹۱۲ ۱۱۱ ۱۱۱۱",
+    "invalidPhone": "شماره موبایل ایران معتبر نیست (باید با ۰۹ شروع شود و ۱۱ رقم باشد)",
+    "sendCode": "ارسال کد تأیید",
+    "otpLabel": "کد ۶ رقمی پیامک‌شده",
+    "otpSentTo": "کد تأیید به شماره {phone} ارسال شد.",
+    "otpDemoHint": "کد آزمایشی برای ورود در حالت نمایشی: ۱۲۳۴۵۶",
+    "verifyAndSignIn": "تأیید و ورود",
+    "editPhone": "ویرایش شماره",
+    "resendCode": "ارسال مجدد کد",
+    "resendIn": "ارسال مجدد تا {seconds} ثانیه دیگر",
+    "invalidOtp": "کد تأیید نادرست است"
+  },
+  "tasks": {
+    "dueTime": "ساعت",
+    "markDone": "تکمیل شد",
+    "markTodo": "بازگردانی به صف",
+    "filterAll": "همه",
+    "filterStatus": "وضعیت",
+    "filterPriority": "اولویت",
+    "searchPlaceholder": "جستجو در عنوان یا توضیحات تسک…",
+    "onlyAssignedToMe": "فقط تسک‌های محول‌شده به من",
+    "emptyList": "تسکی برای نمایش وجود ندارد.",
+    "emptyFiltered": "تسکی با این فیلترها پیدا نشد.",
+    "clearFilters": "پاک کردن فیلترها",
+    "countSummary": "{count} تسک"
+  },
+  "calendar": {
+    "allDay": "تمام روز",
+    "noTasksForDay": "برای این روز تسکی ثبت نشده است."
+  },
+  "workspace": {
+    "joinModal": {
+      "demoCodeHint": "برای تست در حالت نمایشی، می‌توانید کد دعوت سازمان ساخته‌شده‌ی خودتان (از صفحه ساختار سازمانی) یا کد آزمایشی ODY-DEMO را وارد کنید."
+    }
+  }
+}

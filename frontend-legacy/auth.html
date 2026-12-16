@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- متاتگ‌های سئو (SEO) -->
+    <title>ورود و ثبت‌نام | پلتفرم مدیریت تسک اودیسئوس</title>
+    <meta name="description" content="ورود، ایجاد حساب کاربری، بازیابی رمز عبور و تایید کد یکبارمصرف در سامانه هوشمند مدیریت پروژه و تسک اودیسئوس.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://odysseus.ir/auth">
+
+    <!-- متاتگ‌های اشتراک‌گذاری (Open Graph) -->
+    <meta property="og:title" content="ورود و ثبت‌نام | اودیسئوس">
+    <meta property="og:description" content="مدیریت تیم‌ها، پروژه‌ها و تسک‌ها با پلتفرم فارسی اودیسئوس.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="fa_IR">
+
+    <!-- فونت‌های پروژه -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500&family=Markazi+Text:wght@700&family=Parastoo:wght@400..700&display=swap" rel="stylesheet">
+
+    <!-- استایل یکپارچه پروژه -->
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body class="auth-body">
+
+    <!-- هاله‌های نوری پس‌زمینه -->
+    <div class="auth-glow auth-glow-purple" aria-hidden="true"></div>
+    <div class="auth-glow auth-glow-green" aria-hidden="true"></div>
+
+    <!-- هدر معنایی: دکمه تغییر تم در گوشه بالا سمت چپ -->
+    <header>
+        <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="تغییر به تم تاریک" title="تغییر تم روشن / تاریک">
+            <span id="themeIcon" aria-hidden="true"></span>
+        </button>
+    </header>
+
+    <!-- بدنه اصلی صفحه احراز هویت -->
+    <main class="auth-card">
+
+        <!-- =======================================================
+             نما ۱: ورود به حساب کاربری (پیش‌فرض و دارای تنها H1 صفحه برای سئو)
+             ======================================================= -->
+        <section id="loginView" class="auth-view" data-title="ورود به حساب کاربری | اودیسئوس" aria-labelledby="loginHeading">
+            <h1 id="loginHeading" class="auth-title">خوش آمدید</h1>
+            <p class="auth-subtitle">به حساب کاربری اودیسئوس وارد شوید</p>
+
+            <!-- انتخاب ورود با شماره موبایل یا ایمیل (برای کارکرد دقیق autocomplete) -->
+            <div class="auth-mode-tabs" role="tablist" aria-label="روش ورود">
+                <button type="button" class="auth-tab-btn is-active" data-login-mode="phone" role="tab" aria-selected="true">شماره موبایل</button>
+                <button type="button" class="auth-tab-btn" data-login-mode="email" role="tab" aria-selected="false">ایمیل</button>
+            </div>
+
+            <form id="loginForm" novalidate>
+                <div class="auth-msg" role="alert" aria-live="polite"></div>
+
+                <!-- فیلد موبایل با autocomplete="tel" -->
+                <div class="auth-input-group" id="loginPhoneGroup">
+    <label for="loginPhone" class="sr-only">شماره موبایل</label>
+    <input
+        type="tel"
+        id="loginPhone"
+        name="phone"
+        class="is-phone-input"
+        data-phone-input
+        inputmode="tel"
+        autocomplete="tel"
+        placeholder="۰۹xx xxx xxxx"
+        required
+    >
+</div>
+
+                <!-- فیلد ایمیل با autocomplete="email" -->
+                <div class="auth-input-group" id="loginEmailGroup" hidden>
+                    <label for="loginEmail" class="sr-only">ایمیل</label>
+                    <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 7l6.2 4.65c1.07.8 2.53.8 3.6 0L20 7"></path>
+                        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    </svg>
+                    <input
+                        type="email"
+                        id="loginEmail"
+                        name="email"
+                        inputmode="email"
+                        autocomplete="email"
+                        dir="ltr"
+                        placeholder="name@gmail.com"
+                        disabled
+                    >
+                </div>
+
+                <!-- فیلد رمز عبور -->
+                <div class="auth-input-group">
+                    <label for="loginPassword" class="sr-only">رمز عبور</label>
+                    <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <input
+                        type="password"
+                        id="loginPassword"
+                        name="password"
+                        class="has-toggle"
+                        autocomplete="current-password"
+                        placeholder="رمز عبور"
+                        required
+                    >
+                    <button type="button" class="auth-toggle-pw" data-toggle-password="loginPassword" aria-label="نمایش رمز عبور"></button>
+                </div>
+
+                <div class="auth-form-options">
+                    <label class="auth-remember">
+                        <input type="checkbox" id="loginRemember" name="remember">
+                        <span>مرا به خاطر بسپار</span>
+                    </label>
+                    <button type="button" class="auth-link-gold" data-show="forgotView">فراموشی رمز عبور؟</button>
+                </div>
+
+                <div class="auth-actions-stack">
+                    <button type="submit" class="btn-primary">ورود با رمز عبور</button>
+                    <button type="button" id="loginWithOtpBtn" class="btn-outline">ورود سریع با کد یکبارمصرف</button>
+                </div>
+            </form>
+
+            <div class="auth-divider"><span>یا</span></div>
+
+            <button type="button" class="btn-google" id="googleLoginBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                <span>Continue with Google</span>
+            </button>
+
+            <p class="auth-alt-text">
+                حساب کاربری ندارید؟
+                <button type="button" class="auth-link-gold" data-show="registerView">ایجاد حساب کاربری</button>
+            </p>
+        </section>
+
+        <!-- =======================================================
+             نما ۲: ایجاد حساب کاربری (پشتیبانی از نام فارسی و انگلیسی)
+             ======================================================= -->
+        <section id="registerView" class="auth-view" data-title="ایجاد حساب کاربری | اودیسئوس" aria-labelledby="registerHeading" hidden>
+            <h2 id="registerHeading" class="auth-title">ایجاد حساب</h2>
+            <p class="auth-subtitle">اطلاعات خود را برای شروع وارد کنید</p>
+
+            <form id="registerForm" novalidate>
+                <div class="auth-msg" role="alert" aria-live="polite"></div>
+
+                <!-- نام و نام خانوادگی (فارسی و انگلیسی) -->
+                <div class="auth-input-group">
+                    <label for="regName" class="sr-only">نام و نام خانوادگی (فارسی یا انگلیسی)</label>
+                    <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <input
+                        type="text"
+                        id="regName"
+                        name="full_name"
+                        autocomplete="name"
+                        placeholder="نام و نام خانوادگی (فارسی یا انگلیسی)"
+                        required
+                    >
+                </div>
+
+               <!-- شماره موبایل با autocomplete="tel" -->
+<div class="auth-input-group">
+    <label for="regPhone" class="sr-only">شماره موبایل</label>
+    <input
+        type="tel"
+        id="regPhone"
+        name="phone"
+        class="is-phone-input"
+        data-phone-input
+        inputmode="tel"
+        autocomplete="tel"
+        placeholder="شماره موبایل"
+        required
+    >
+</div>
+
+                <!-- ایمیل با autocomplete="email" -->
+                <div class="auth-input-group">
+                    <label for="regEmail" class="sr-only">ایمیل (جیمیل)</label>
+                    <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 7l6.2 4.65c1.07.8 2.53.8 3.6 0L20 7"></path>
+                        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    </svg>
+                    <input
+                        type="email"
+                        id="regEmail"
+                        name="email"
+                        inputmode="email"
+                        autocomplete="email"
+                        dir="ltr"
+                        placeholder="ایمیل / جیمیل (اختیاری)"
+                    >
+                </div>
+
+                <!-- رمز عبور -->
+                <div class="auth-input-group">
+                    <label for="regPassword" class="sr-only">رمز عبور</label>
+                    <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <input
+                        type="password"
+                        id="regPassword"
+                        name="password"
+                        class="has-toggle"
+                        autocomplete="new-password"
+                        placeholder="رمز عبور (حداقل ۸ کاراکتر)"
+                        required
+                    >
+                    <button type="button" class="auth-toggle-pw" data-toggle-password="regPassword" aria-label="نمایش رمز عبور"></button>
+                </div>
+
+                <!-- تکرار رمز عبور -->
+                <div class="auth-input-group">
+                    <label for="regPasswordConfirm" class="sr-only">تکرار رمز عبور</label>
+                    <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <input
+                        type="password"
+                        id="regPasswordConfirm"
+                        name="password_confirm"
+                        class="has-toggle"
+                        autocomplete="new-password"
+                        placeholder="تکرار رمز عبور"
+                        required
+                    >
+                    <button type="button" class="auth-toggle-pw" data-toggle-password="regPasswordConfirm" aria-label="نمایش تکرار رمز عبور"></button>
+                </div>
+
+                <button type="submit" class="btn-primary">ایجاد حساب و دریافت کد تایید</button>
+            </form>
+
+            <p class="auth-alt-text">
+                قبلاً ثبت‌نام کرده‌اید؟
+                <button type="button" class="auth-link-gold" data-show="loginView">ورود به حساب</button>
+            </p>
+        </section>
+
+        <!-- =======================================================
+             نما ۳: بازیابی رمز عبور (فراموشی رمز)
+             ======================================================= -->
+        <section id="forgotView" class="auth-view" data-title="بازیابی رمز عبور | اودیسئوس" aria-labelledby="forgotHeading" hidden>
+            <!-- هشدار انقضای نشست (وقتی ?expired=1 در آدرس باشد) -->
+            <div class="auth-alert-box" id="sessionAlert" hidden>
+                <div class="auth-alert-content">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <span>نشست شما منقضی شده است. برای ادامه مجدداً وارد شوید.</span>
+                </div>
+                <button type="button" class="auth-alert-close" id="closeSessionAlertBtn" aria-label="بستن هشدار">×</button>
+            </div>
+
+            <h2 id="forgotHeading" class="auth-title">بازیابی رمز عبور</h2>
+            <p class="auth-subtitle">روش دریافت کد یا لینک بازیابی را انتخاب کنید</p>
+
+            <div class="auth-mode-tabs" role="tablist" aria-label="روش بازیابی">
+                <button type="button" class="auth-tab-btn is-active" data-forgot-mode="phone" role="tab" aria-selected="true">شماره موبایل</button>
+                <button type="button" class="auth-tab-btn" data-forgot-mode="email" role="tab" aria-selected="false">ایمیل</button>
+            </div>
+
+            <form id="forgotForm" novalidate>
+                <div class="auth-msg" role="alert" aria-live="polite"></div>
+
+              <div class="auth-input-group" id="forgotPhoneGroup">
+    <label for="forgotPhone" class="sr-only">شماره موبایل برای بازیابی</label>
+    <input
+        type="tel"
+        id="forgotPhone"
+        name="phone"
+        class="is-phone-input"
+        data-phone-input
+        inputmode="tel"
+        autocomplete="tel"
+        placeholder="۰۹xx xxx xxxx"
+        required
+    >
+</div>
+
+                <div class="auth-input-group" id="forgotEmailGroup" hidden>
+                    <label for="forgotEmail" class="sr-only">ایمیل برای بازیابی</label>
+                    <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 7l6.2 4.65c1.07.8 2.53.8 3.6 0L20 7"></path>
+                        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    </svg>
+                    <input
+                        type="email"
+                        id="forgotEmail"
+                        name="email"
+                        inputmode="email"
+                        autocomplete="email"
+                        dir="ltr"
+                        placeholder="name@gmail.com"
+                        disabled
+                    >
+                </div>
+
+                <div class="auth-actions-row">
+                    <button type="button" class="btn-text" data-show="loginView">بازگشت به ورود</button>
+                    <button type="submit" class="btn-primary">ادامه</button>
+                </div>
+            </form>
+
+            <p class="auth-alt-text">
+                حساب ندارید؟
+                <button type="button" class="auth-link-gold" data-show="registerView">ایجاد حساب کاربری</button>
+            </p>
+        </section>
+
+        <!-- =======================================================
+             نما ۴: پیام تایید ارسال لینک بازیابی به ایمیل
+             ======================================================= -->
+        <section id="forgotDoneView" class="auth-view" data-title="درخواست بازیابی ارسال شد | اودیسئوس" aria-labelledby="forgotDoneHeading" hidden>
+            <div class="auth-success-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            <h2 id="forgotDoneHeading" class="auth-title">درخواست شما پردازش شد</h2>
+            <p class="auth-subtitle">
+                اگر حسابی با این آدرس ایمیل ثبت شده باشد، دستورالعمل بازیابی رمز عبور تا لحظاتی دیگر برایتان ارسال می‌شود.
+            </p>
+            <button type="button" class="btn-primary" data-show="loginView">بازگشت به صفحه ورود</button>
+        </section>
+
+        <!-- =======================================================
+             نما ۵: تایید کد یکبارمصرف (OTP) + دکمه ویرایش شماره
+             ======================================================= -->
+        <section id="otpView" class="auth-view" data-title="تایید کد یکبارمصرف | اودیسئوس" aria-labelledby="otpHeading" hidden>
+            <h2 id="otpHeading" class="auth-title">کد تایید را وارد کنید</h2>
+            <p class="auth-subtitle">کد ۶ رقمی ارسال‌شده به شماره زیر را وارد نمایید:</p>
+
+            <!-- نمایش شماره با پترن ۴-۳-۴ فارسی و دکمه ویرایش شماره -->
+            <div class="auth-phone-pill">
+                <span id="otpTargetPhone" class="auth-phone-number">۰۹۹۰ ۹۴۱ ۴۶۹۶</span>
+                <button type="button" id="goToEditPhoneBtn" class="auth-edit-phone-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
+                    </svg>
+                    <span>ویرایش شماره</span>
+                </button>
+            </div>
+
+            <form id="otpForm" novalidate>
+                <div class="auth-msg" role="alert" aria-live="polite"></div>
+
+                <!-- یک input استاندارد با autocomplete="one-time-code" روی ۶ خانه بصری -->
+                <div class="auth-otp-field" dir="ltr">
+                    <label for="otpCodeInput" class="sr-only">کد تایید ۶ رقمی پیامک‌شده</label>
+                    <input
+                        type="text"
+                        id="otpCodeInput"
+                        class="auth-otp-real-input"
+                        inputmode="numeric"
+                        autocomplete="one-time-code"
+                        maxlength="6"
+                        required
+                    >
+                    <div class="auth-otp-slots" id="otpSlots" aria-hidden="true">
+                        <span class="auth-otp-slot"></span>
+                        <span class="auth-otp-slot"></span>
+                        <span class="auth-otp-slot"></span>
+                        <span class="auth-otp-slot"></span>
+                        <span class="auth-otp-slot"></span>
+                        <span class="auth-otp-slot"></span>
+                    </div>
+                </div>
+
+                <!-- تایمر و ارسال مجدد -->
+                <div class="auth-otp-timer-row">
+                    <span id="otpTimerText">ارسال مجدد تا ۰۲:۰۰</span>
+                    <button type="button" id="resendOtpBtn" class="btn-text" disabled>ارسال مجدد کد</button>
+                </div>
+
+                <button type="submit" class="btn-primary">تایید و ادامه</button>
+            </form>
+
+            <p class="auth-alt-text">
+                <button type="button" class="auth-link-gold" data-show="loginView">بازگشت به صفحه ورود</button>
+            </p>
+        </section>
+
+        <!-- =======================================================
+             نما ۶: ویرایش شماره موبایل
+             ======================================================= -->
+        <section id="editPhoneView" class="auth-view" data-title="ویرایش شماره موبایل | اودیسئوس" aria-labelledby="editPhoneHeading" hidden>
+            <h2 id="editPhoneHeading" class="auth-title">ویرایش شماره موبایل</h2>
+            <p class="auth-subtitle">شماره موبایل صحیح را وارد کنید تا کد تایید جدید ارسال شود</p>
+
+            <form id="editPhoneForm" novalidate>
+                <div class="auth-msg" role="alert" aria-live="polite"></div>
+
+                <div class="auth-input-group">
+                    <label for="editPhoneInput" class="sr-only">شماره موبایل جدید</label>
+                    <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="6" y="2" width="12" height="20" rx="2"></rect>
+                        <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                    </svg>
+                    <input
+                        type="tel"
+                        id="editPhoneInput"
+                        name="new_phone"
+                        class="is-phone-input"
+                        data-phone-input
+                        inputmode="tel"
+                        autocomplete="tel"
+                        placeholder="۰۹۹۰ ۹۴۱ ۴۶۹۶"
+                        required
+                    >
+                </div>
+
+                <div class="auth-actions-row">
+                    <button type="button" class="btn-text" id="cancelEditPhoneBtn">انصراف</button>
+                    <button type="submit" class="btn-primary">ثبت و ارسال کد</button>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+    <!-- فوتر معنایی -->
+    <footer class="auth-footer">
+        <a href="#login" data-show="loginView">اودیسئوس</a>
+        <span aria-hidden="true">|</span>
+        <a href="mailto:support@odysseus.ir">تماس با ما</a>
+    </footer>
+
+    <script src="./js/auth.js" defer></script>
+</body>
+</html>

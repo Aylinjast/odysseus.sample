@@ -1,0 +1,4032 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Odysseus - سیستم جامع مدیریت پروژه و عملیات هوشمند</title>
+  <!-- فونت‌های پروژه مشابه داشبورد اودیسئوس -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Markazi+Text:wght@400..700&family=Parastoo:wght@400..700&display=swap" rel="stylesheet">
+  <!-- آیکون‌های Font Awesome 6.4.2 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+  <style>
+    :root {
+      /* متغیرهای رنگی و تم منطبق با Dashboard off_2 */
+      --bg-body: #f4f6f8;
+      --bg-main: #f4f6f8;
+      --bg-header: #ffffff;
+      --bg-column: #f4f6f8;
+      --bg-card: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border-color: #e5e7eb;
+
+      /* رنگ‌های سازمانی اودیسئوس */
+      --primary-green: #7bb661;
+      --primary-green-hover: #69a34f;
+      --dark-green: #4f7942;
+      --gold-accent: #b59a53;
+      --gold-hover: #9e8442;
+
+      --green-soft: rgba(123, 182, 97, 0.15);
+      --gold-soft: rgba(181, 154, 83, 0.15);
+
+      --sidebar-bg: #ffffff;
+      --sidebar-hover: #f4f6f8;
+
+      --modal-overlay: rgba(0, 0, 0, 0.4);
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+    }
+
+    [data-theme="dark"] {
+      --bg-body: #111827;
+      --bg-main: #111827;
+      --bg-header: #1f2937;
+      --bg-column: #111827;
+      --bg-card: #1f2937;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --border-color: #374151;
+
+      --dark-green: #8bc372;
+      --sidebar-bg: #1f2937;
+      --sidebar-hover: #111827;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 12px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 20px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Parastoo', 'DM Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      font-size: 14px;
+      user-select: none;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      outline: none;
+      border: none;
+      background: none;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* دکمه‌های استاندارد سبز و طلایی منطبق با تم */
+    .btn-green {
+      background-color: var(--primary-green);
+      color: #ffffff;
+      padding: 8px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 13.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.2s, transform 0.15s;
+    }
+    .btn-green:hover {
+      background-color: var(--primary-green-hover);
+    }
+
+    .btn-gold {
+      background-color: var(--gold-accent);
+      color: #ffffff;
+      padding: 8px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 13.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.2s;
+    }
+    .btn-gold:hover {
+      background-color: var(--gold-hover);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-weight: 500;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-outline:hover {
+      background-color: var(--border-color);
+      color: var(--text-main);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-size: 13.5px;
+      transition: border-color 0.2s;
+    }
+    .input-field:focus {
+      border-color: var(--primary-green);
+      background-color: var(--bg-card);
+    }
+
+    /* دکمه ضربدر حذف سریع در گوشه آیتم‌ها */
+    .corner-close-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .corner-close-btn:hover {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* ================= ۱. سایدبار راست (هماهنگ با تم روشن/تاریک) ================= */
+    .sidebar {
+      width: 265px;
+      background-color: var(--sidebar-bg);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      border-left: 1px solid var(--border-color);
+      box-shadow: -4px 0 15px rgba(0, 0, 0, 0.03);
+      z-index: 30;
+      transition: background-color 0.3s, border-color 0.3s;
+    }
+
+    .sidebar-project-header {
+      height: 64px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-color);
+      font-family: 'Markazi Text', serif;
+      font-weight: 700;
+      font-size: 23px;
+      color: var(--dark-green);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .sidebar-project-header:hover {
+      background-color: var(--sidebar-hover);
+    }
+
+    .sidebar-project-header i.fa-house {
+      color: var(--primary-green);
+      font-size: 16px;
+    }
+
+    .sidebar-project-header .proj-title {
+      flex: 1;
+      font-family: 'Markazi Text', serif;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-nav {
+      padding: 16px 0;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 22px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .nav-item:hover {
+      background-color: var(--sidebar-hover);
+      color: var(--primary-green);
+    }
+
+    .nav-item.active {
+      background-color: var(--green-soft);
+      color: var(--dark-green);
+      font-weight: 700;
+      border-right: 4px solid var(--primary-green);
+    }
+
+    .nav-item-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-item-right i {
+      width: 20px;
+      text-align: center;
+      font-size: 15px;
+      color: var(--primary-green);
+    }
+
+    .nav-add-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--dark-green);
+      background: var(--green-soft);
+      transition: all 0.2s;
+    }
+
+    .nav-add-btn:hover {
+      background: var(--primary-green);
+      color: #ffffff;
+    }
+
+    .sub-nav-list {
+      padding: 4px 0 8px 0;
+      background-color: var(--bg-body);
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .sub-nav-item {
+      padding: 8px 42px 8px 14px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .sub-nav-item:hover, .sub-nav-item.active-sub {
+      color: var(--dark-green);
+      font-weight: 700;
+      background-color: var(--green-soft);
+    }
+
+    .sub-nav-item .chat-del-x {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      color: var(--text-muted);
+      opacity: 0.75;
+      transition: all 0.15s;
+    }
+    .sub-nav-item:hover .chat-del-x {
+      opacity: 1;
+    }
+    .sub-nav-item .chat-del-x:hover {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border-color);
+      padding: 10px 0;
+    }
+
+    /* ================= ۲. هدر بالایی و پنل جستجو ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100vh;
+    }
+
+    .topbar {
+      height: 64px;
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 25;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tabs-area {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .sheet-tab {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px;
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--text-muted);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .sheet-tab:hover {
+      color: var(--primary-green);
+    }
+
+    .sheet-tab.active {
+      color: var(--dark-green);
+      border-bottom-color: var(--primary-green);
+    }
+
+    .tab-action-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .tab-action-btn:hover {
+      background-color: var(--bg-body);
+      color: var(--primary-green);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+    }
+
+    /* باکس جستجو و پنل فیلتر پیشرفته */
+    .search-wrapper {
+      position: relative;
+      width: 260px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-box input {
+      width: 100%;
+      background-color: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 9px 38px 9px 16px;
+      font-size: 13.5px;
+      color: var(--text-main);
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary-green);
+      background-color: var(--bg-card);
+    }
+
+    .search-box i {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .advanced-search-panel {
+      position: absolute;
+      top: 50px;
+      left: 0;
+      width: 365px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 18px;
+      display: none;
+      z-index: 60;
+    }
+
+    .advanced-search-panel.show {
+      display: block;
+    }
+
+    .filter-row-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-body);
+      margin-bottom: 8px;
+      font-size: 13px;
+      position: relative;
+    }
+
+    .filter-row-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .filter-row-label i {
+      color: var(--primary-green);
+      width: 16px;
+      text-align: center;
+    }
+
+    .filter-row-item select {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12.5px;
+      width: 165px;
+    }
+
+    /* ترکیبی ورودی دستی + دکمه تقویم شمسی برای سررسید جستجو */
+    .due-search-input-group {
+      display: flex;
+      align-items: center;
+      width: 165px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .due-search-input-group:focus-within {
+      border-color: var(--primary-green);
+    }
+    .due-search-input-group input {
+      flex: 1;
+      min-width: 0;
+      padding: 4px 8px;
+      font-size: 12.5px;
+      background: transparent;
+    }
+    .due-cal-trigger-btn {
+      padding: 5px 8px;
+      color: var(--dark-green);
+      background-color: var(--green-soft);
+      border-right: 1px solid var(--border-color);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+    }
+    .due-cal-trigger-btn:hover {
+      background-color: var(--primary-green);
+      color: #fff;
+    }
+
+    /* پاپ‌آپ تقویم شمسی داخل جستجو */
+    .search-jalali-popover {
+      display: none;
+      background-color: var(--bg-card);
+      border: 1px solid var(--primary-green);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-md);
+    }
+    .search-jalali-popover.show {
+      display: block;
+    }
+    .jalali-cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .jalali-cal-header select {
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .jalali-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .jalali-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .jalali-day {
+      padding: 4px 2px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      background: var(--bg-body);
+      transition: all 0.15s;
+    }
+    .jalali-day:hover, .jalali-day.selected-day {
+      background: var(--primary-green);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .filter-checkboxes-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0 16px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .filter-check-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .filter-check-label input[type="checkbox"] {
+      accent-color: var(--primary-green);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* کپسول پروفایل و دکمه تم مشابه Dashboard off_2 */
+    .profile-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-body);
+      padding: 4px 6px 4px 4px;
+      border-radius: 30px;
+      border: 1px solid var(--border-color);
+    }
+
+    .theme-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: transparent;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      transition: all 0.2s;
+    }
+
+    .theme-btn:hover {
+      background-color: var(--bg-card);
+      color: var(--primary-green);
+    }
+
+    /* آواتار و منوی کشویی پروفایل */
+    .profile-wrap {
+      position: relative;
+    }
+
+    .avatar-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: var(--primary-green);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .profile-dropdown {
+      position: absolute;
+      top: 46px;
+      left: 0;
+      width: 215px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 6px 0;
+      display: none;
+      z-index: 60;
+    }
+
+    .profile-dropdown.show {
+      display: block;
+    }
+
+    .profile-dropdown-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .profile-dropdown-item {
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .profile-dropdown-item i {
+      width: 16px;
+      color: var(--primary-green);
+    }
+
+    .profile-dropdown-item:hover {
+      background-color: var(--bg-body);
+      color: var(--primary-green);
+    }
+
+    .profile-dropdown-item.danger {
+      color: var(--danger);
+    }
+    .profile-dropdown-item.danger i {
+      color: var(--danger);
+    }
+
+    /* پاپ‌آپ‌های تب */
+    .popover-box {
+      position: absolute;
+      top: 58px;
+      right: 110px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      width: 265px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      z-index: 55;
+    }
+    .popover-box.show {
+      display: block;
+    }
+
+    /* ================= ۳. فضای کاری اصلی (بورد کانبان) ================= */
+    .board-container {
+      flex: 1;
+      display: flex;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 24px;
+      gap: 20px;
+      background-color: var(--bg-body);
+    }
+
+    .list-column {
+      width: 315px;
+      flex-shrink: 0;
+      height: 100%;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-card);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .list-header {
+      padding: 16px 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--border-color);
+      background-color: var(--bg-card);
+    }
+
+    .list-title {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--dark-green);
+    }
+
+    .list-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .status-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .status-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .status-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    .dot-todo { background-color: var(--text-muted); }
+    .dot-doing { background-color: var(--gold-accent); }
+    .dot-done { background-color: var(--primary-green); }
+
+    .add-task-trigger {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .add-task-trigger:hover {
+      background-color: var(--bg-body);
+      color: var(--primary-green);
+    }
+
+    .inline-task-form {
+      display: none;
+      background: var(--bg-body);
+      border: 1px solid var(--primary-green);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .inline-task-form.active {
+      display: block;
+    }
+
+    .tasks-dropzone {
+      min-height: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-radius: var(--radius-md);
+      transition: background 0.15s;
+      padding-bottom: 4px;
+    }
+    .tasks-dropzone.drag-over {
+      background-color: var(--green-soft);
+      outline: 2px dashed var(--primary-green);
+    }
+
+    /* کارت تسک منطبق با .task-card در Dashboard off_2 */
+    .task-card {
+      background-color: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      overflow: hidden;
+    }
+    .task-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+      border-color: var(--primary-green);
+    }
+
+    .task-card-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding-right: 4px;
+    }
+
+    .task-card-del-btn {
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .task-card:hover .task-card-del-btn {
+      opacity: 1;
+    }
+
+    .task-label-strip {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 5px;
+    }
+
+    .task-card-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--text-main);
+      word-break: break-word;
+      flex: 1;
+    }
+
+    .task-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-right: 4px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .task-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .task-due-badge {
+      background-color: var(--green-soft);
+      color: var(--dark-green);
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .avatar-xs {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: var(--primary-green);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* ستون ایجاد لیست جدید منطبق با .create-task-card */
+    .new-list-column {
+      width: 300px;
+      flex-shrink: 0;
+    }
+
+    .new-list-trigger {
+      width: 100%;
+      min-height: 110px;
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      border: 2px dashed var(--border-color);
+      color: var(--primary-green);
+      background-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .new-list-trigger:hover {
+      border-color: var(--primary-green);
+      background-color: var(--bg-card);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .new-list-form {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+    }
+    .new-list-form.active {
+      display: block;
+    }
+
+    /* ================= ۴. ماژول گفتگوها (Chat View) ================= */
+    .chat-module-view {
+      display: none;
+      flex: 1;
+      height: calc(100vh - 64px);
+      overflow: hidden;
+    }
+    .chat-module-view.active-view {
+      display: flex;
+    }
+
+    .chat-inner-sidebar {
+      width: 265px;
+      background-color: var(--bg-header);
+      border-left: 1px solid var(--border-color);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      overflow-y: auto;
+    }
+
+    .chat-side-section-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--dark-green);
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chat-member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 13.5px;
+    }
+
+    .chat-main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-body);
+    }
+
+    .chat-main-header {
+      padding: 16px 24px;
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--dark-green);
+    }
+
+    .chat-messages-container {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chat-empty-placeholder {
+      margin: auto;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .chat-bubble {
+      max-width: 70%;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      align-self: flex-start;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chat-bubble-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--dark-green);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .chat-input-bar {
+      padding: 14px 20px;
+      background-color: var(--bg-header);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chat-input-bar textarea {
+      flex: 1;
+      height: 44px;
+      max-height: 100px;
+      background-color: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      resize: none;
+    }
+
+    .chat-input-bar textarea:focus {
+      border-color: var(--primary-green);
+    }
+
+    .chat-attach-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-body);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .icon-circle-btn:hover {
+      border-color: var(--primary-green);
+      color: var(--primary-green);
+      background-color: var(--bg-card);
+    }
+
+    /* ================= ۵. صفحه زمان‌های کاری (Work Times) ================= */
+    .worktimes-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 24px;
+      overflow-y: auto;
+      gap: 20px;
+    }
+    .worktimes-view.active-view {
+      display: flex;
+    }
+
+    .worktimes-toolbar {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .wt-toolbar-right, .wt-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wt-control {
+      background-color: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      font-size: 13px;
+      min-width: 140px;
+    }
+
+    .wt-total-badge {
+      background-color: var(--green-soft);
+      border: 1px solid var(--primary-green);
+      color: var(--dark-green);
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .wt-table-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .wt-row {
+      display: grid;
+      grid-template-columns: 2fr 2fr 1fr 1fr auto;
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border-color);
+      align-items: center;
+      font-size: 13.5px;
+    }
+    .wt-row.header {
+      font-weight: 700;
+      color: var(--dark-green);
+      background-color: var(--bg-body);
+      border-radius: var(--radius-md);
+    }
+
+    /* ================= ۶. صفحه تنظیمات سیستم (Settings) ================= */
+    .settings-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 28px;
+      overflow-y: auto;
+    }
+    .settings-view.active-view {
+      display: flex;
+    }
+
+    .settings-container {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      max-width: 1050px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .settings-main-tabs {
+      display: flex;
+      background-color: var(--bg-body);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 20px;
+      gap: 8px;
+    }
+
+    .settings-main-tab {
+      padding: 16px 20px;
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--text-muted);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .settings-main-tab.active {
+      color: var(--dark-green);
+      border-bottom-color: var(--primary-green);
+      background-color: var(--bg-card);
+    }
+
+    .settings-sub-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      flex-wrap: wrap;
+    }
+
+    .settings-sub-tab {
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .settings-sub-tab:hover {
+      background-color: var(--bg-body);
+    }
+
+    .settings-sub-tab.active {
+      background-color: var(--primary-green);
+      color: #ffffff;
+    }
+
+    .settings-body-content {
+      padding: 24px;
+    }
+
+    .teams-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 24px;
+    }
+
+    .teams-col-box {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      background-color: var(--bg-body);
+    }
+
+    .team-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      margin-bottom: 8px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .team-list-item.active {
+      border-color: var(--primary-green);
+      background-color: var(--green-soft);
+      color: var(--dark-green);
+    }
+
+    .integration-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .integration-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-body);
+    }
+
+    .integration-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .integration-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background-color: var(--green-soft);
+      color: var(--dark-green);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background-color: var(--text-muted);
+      opacity: 0.6;
+      border-radius: 24px;
+      cursor: pointer;
+      transition: all 0.3s;
+      flex-shrink: 0;
+    }
+    .toggle-switch.active {
+      background-color: var(--primary-green);
+      opacity: 1;
+    }
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      bottom: 3px;
+      right: 3px;
+      width: 18px;
+      height: 18px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s;
+    }
+    .toggle-switch.active::after {
+      transform: translateX(-20px);
+    }
+
+    /* ================= ۷. مودال‌ها (Glass Backdrop Blur) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: var(--modal-overlay);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .task-modal {
+      background-color: var(--bg-card);
+      width: min(860px, 96vw);
+      max-height: 90vh;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      animation: modalScaleIn 0.25s ease;
+    }
+
+    .compact-modal {
+      background-color: var(--bg-card);
+      width: min(450px, 94vw);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 24px;
+      border: 1px solid var(--border-color);
+      animation: modalScaleIn 0.25s ease;
+    }
+
+    @keyframes modalScaleIn {
+      from { transform: scale(0.95); opacity: 0.7; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      background-color: var(--bg-header);
+    }
+
+    .modal-header-right {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .modal-title-input {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      width: 100%;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+    .modal-title-input:focus {
+      border-color: var(--primary-green);
+      background: var(--bg-body);
+    }
+
+    .modal-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .modal-main-col {
+      width: 70%;
+      padding: 22px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .modal-tools-col {
+      width: 30%;
+      border-right: 1px solid var(--border-color);
+      background-color: var(--bg-body);
+      padding: 18px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .action-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--dark-green);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      transition: background 0.2s;
+    }
+    .action-link-btn:hover {
+      background-color: var(--green-soft);
+    }
+
+    .tool-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .tool-item:hover {
+      background-color: var(--bg-card);
+      color: var(--dark-green);
+    }
+    .tool-item i {
+      width: 18px;
+      text-align: center;
+      color: var(--primary-green);
+    }
+
+    .tool-sub-panel {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin: 4px 0 8px;
+    }
+    .tool-sub-panel.show {
+      display: block;
+    }
+
+    .file-drop-zone {
+      border: 2px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--bg-body);
+      color: var(--text-muted);
+    }
+
+    /* ================= ۸. چت‌بات هوش مصنوعی شناور قابل جابجایی ================= */
+    .ai-fab-btn {
+      position: fixed;
+      bottom: 30px;
+      left: 30px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background-color: var(--primary-green);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 4px 12px rgba(123, 182, 97, 0.4);
+      z-index: 90;
+      cursor: grab;
+      touch-action: none;
+      transition: background-color 0.25s, box-shadow 0.25s;
+    }
+    .ai-fab-btn:active {
+      cursor: grabbing;
+    }
+    .ai-fab-btn:hover {
+      background-color: var(--dark-green);
+      box-shadow: 0 6px 16px rgba(79, 121, 66, 0.4);
+    }
+
+    .ai-chat-widget {
+      position: fixed;
+      bottom: 98px;
+      left: 30px;
+      width: 345px;
+      height: 430px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 95;
+    }
+    .ai-chat-widget.show {
+      display: flex;
+    }
+
+    .ai-widget-header {
+      background-color: var(--dark-green);
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 14.5px;
+      cursor: move;
+      touch-action: none;
+    }
+
+    .ai-widget-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background-color: var(--bg-body);
+    }
+
+    .ai-msg {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      line-height: 1.5;
+      max-width: 85%;
+    }
+    .ai-msg.bot {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      align-self: flex-start;
+    }
+    .ai-msg.user {
+      background-color: var(--primary-green);
+      color: #ffffff;
+      align-self: flex-end;
+    }
+
+    .ai-widget-footer {
+      padding: 12px;
+      background-color: var(--bg-header);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      gap: 8px;
+    }
+
+    /* ================= ۹. منوی راست‌کلیک اختصاصی (Context Menu) ================= */
+    .custom-context-menu {
+      position: fixed;
+      min-width: 190px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 6px 0;
+      display: none;
+      z-index: 200;
+    }
+    .custom-context-menu.show {
+      display: block;
+    }
+    .context-menu-item {
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .context-menu-item:hover {
+      background-color: var(--bg-body);
+      color: var(--primary-green);
+    }
+    .context-menu-item i {
+      width: 16px;
+      text-align: center;
+      color: var(--primary-green);
+    }
+    .context-menu-item.danger {
+      color: var(--danger);
+    }
+    .context-menu-item.danger i {
+      color: var(--danger);
+    }
+    .context-menu-item.danger:hover {
+      background-color: var(--danger-soft);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= ۱. سایدبار راست ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-project-header" onclick="openProjectSwitcherModal()" title="مدیریت و جابجایی پروژه‌ها">
+      <i class="fa-solid fa-house"></i>
+      <i class="fa-solid fa-chevron-left" style="font-size: 11px; color: var(--text-muted);"></i>
+      <span class="proj-title" id="sidebarProjectTitle">پروژه Odysseus</span>
+    </div>
+
+    <div class="sidebar-nav">
+      <!-- کارها -->
+      <div class="nav-item active" id="nav-tasks" onclick="switchMainMenu('tasks')">
+        <div class="nav-item-right">
+          <i class="fa-solid fa-table-columns"></i>
+          <span>کارها</span>
+        </div>
+      </div>
+
+      <!-- زمان‌های کاری -->
+      <div class="nav-item" id="nav-timesheet" onclick="switchMainMenu('timesheet')">
+        <div class="nav-item-right">
+          <i class="fa-regular fa-clock"></i>
+          <span>زمان‌های کاری</span>
+        </div>
+      </div>
+
+      <!-- گفتگوها -->
+      <div class="nav-item" id="nav-chats" onclick="switchMainMenu('chats')">
+        <div class="nav-item-right">
+          <i class="fa-regular fa-comments"></i>
+          <span>گفتگوها</span>
+        </div>
+        <button class="nav-add-btn" title="ایجاد گفتگوی جدید" onclick="openNewChatModal(event)">
+          <i class="fa-solid fa-plus"></i>
+        </button>
+      </div>
+      <div class="sub-nav-list" id="chatChannelsList"></div>
+    </div>
+
+    <!-- پایین سایدبار -->
+    <div class="sidebar-footer">
+      <div class="nav-item" id="nav-users" onclick="openSettingsTab('teams')">
+        <div class="nav-item-right">
+          <i class="fa-solid fa-user-group"></i>
+          <span>مدیریت کاربران</span>
+        </div>
+      </div>
+      <div class="nav-item" id="nav-settings" onclick="openSettingsTab('project')">
+        <div class="nav-item-right">
+          <i class="fa-solid fa-gear"></i>
+          <span>تنظیمات</span>
+        </div>
+        <i class="fa-solid fa-chevron-down" style="font-size: 11px;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= ۲. بخش اصلی و هدر بالایی ================= -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <!-- سمت راست: تب‌ها / صفحات -->
+      <div class="tabs-area" id="sheetsTabBar"></div>
+
+      <!-- پاپ‌آپ افزودن صفحه/تب جدید -->
+      <div class="popover-box" id="newSheetPopover">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h4 style="color:var(--dark-green);">ایجاد صفحه جدید</h4>
+          <button class="corner-close-btn" onclick="closeAllPopovers()">×</button>
+        </div>
+        <input type="text" id="newSheetInput" class="input-field" style="margin-bottom:12px;" placeholder="نام صفحه (مثلاً: اسپرینت ۱)..." onkeydown="if(event.key==='Enter') confirmAddSheet()">
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button class="btn-outline" onclick="closeAllPopovers()">انصراف</button>
+          <button class="btn-green" onclick="confirmAddSheet()">ایجاد</button>
+        </div>
+      </div>
+
+      <!-- سمت چپ: جستجوی پیشرفته، سوییچ تم خورشید/ماه و پروفایل -->
+      <div class="topbar-left">
+        <!-- باکس جستجو و پنل کشویی فیلترها -->
+        <div class="search-wrapper" id="searchWrapper">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="liveSearchInput" placeholder="جستجو..."
+                   onfocus="openSearchPanel()"
+                   oninput="handleLiveSearch(this.value)">
+          </div>
+
+          <!-- پنل کشویی فیلترهای جستجوی پیشرفته -->
+          <div class="advanced-search-panel" id="advancedSearchPanel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <span style="font-weight:700; color:var(--dark-green); font-size:14px;">فیلترهای جستجو</span>
+              <button class="corner-close-btn" title="بستن پنل جستجو" onclick="document.getElementById('advancedSearchPanel').classList.remove('show')">×</button>
+            </div>
+
+            <div class="filter-row-item">
+              <span class="filter-row-label"><i class="fa-solid fa-user"></i> اعضا</span>
+              <select id="filterMember">
+                <option value="">همه اعضا</option>
+                <option value="Aylin">Aylin</option>
+                <option value="آرمان محمدی">آرمان محمدی</option>
+                <option value="نیکا رحیمی">نیکا رحیمی</option>
+              </select>
+            </div>
+
+            <div class="filter-row-item">
+              <span class="filter-row-label"><i class="fa-solid fa-layer-group"></i> بخش</span>
+              <select id="filterSection">
+                <option value="">همه بخش‌ها</option>
+                <option value="todo">برای انجام</option>
+                <option value="doing">در حال انجام</option>
+                <option value="done">انجام شده</option>
+              </select>
+            </div>
+
+            <!-- سررسید جستجو: ترکیبی از تقویم شمسی + ورود دستی -->
+            <div class="filter-row-item">
+              <span class="filter-row-label"><i class="fa-regular fa-calendar-days"></i> سررسید</span>
+              <div class="due-search-input-group">
+                <input type="text" id="filterDue" placeholder="انتخاب یا تایپ تاریخ..." onfocus="toggleSearchCalendar(true)">
+                <button type="button" class="due-cal-trigger-btn" title="باز کردن تقویم شمسی" onclick="toggleSearchCalendar()">
+                  <i class="fa-regular fa-calendar"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- تقویم شمسی بازشونده در پنل جستجو -->
+            <div class="search-jalali-popover" id="searchJalaliPopover">
+              <div class="jalali-cal-header">
+                <select id="searchCalMonth" onchange="renderSearchJalaliGrid()"></select>
+                <select id="searchCalYear" onchange="renderSearchJalaliGrid()">
+                  <option value="۱۴۰۴">۱۴۰۴</option>
+                  <option value="۱۴۰۵" selected>۱۴۰۵</option>
+                  <option value="۱۴۰۶">۱۴۰۶</option>
+                </select>
+                <button type="button" style="font-size:12px; color:var(--danger); font-weight:700;" onclick="clearSearchDueDate()">پاک کردن</button>
+              </div>
+              <div class="jalali-weekdays">
+                <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span>
+              </div>
+              <div class="jalali-grid" id="searchJalaliGrid"></div>
+            </div>
+
+            <div class="filter-row-item">
+              <span class="filter-row-label"><i class="fa-solid fa-palette"></i> رنگ و برچسب</span>
+              <select id="filterColor">
+                <option value="">همه رنگ‌ها</option>
+                <option value="#7bb661">سبز روشن</option>
+                <option value="#4f7942">سبز تیره</option>
+                <option value="#b59a53">طلایی</option>
+                <option value="#dc2626">قرمز</option>
+              </select>
+            </div>
+
+            <div class="filter-checkboxes-grid">
+              <label class="filter-check-label"><input type="checkbox" id="chkHasFile"> دارای فایل</label>
+              <label class="filter-check-label"><input type="checkbox" id="chkHasComment"> دارای دیدگاه</label>
+              <label class="filter-check-label"><input type="checkbox" id="chkEverywhere" checked> همه جا</label>
+              <label class="filter-check-label"><input type="checkbox" id="chkHasNotif"> دارای اطلاعیه</label>
+              <label class="filter-check-label"><input type="checkbox" id="chkSupervised"> نظارت شده</label>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <button class="btn-outline" onclick="exportFilteredTasks()">
+                <i class="fa-solid fa-file-export"></i> گرفتن خروجی
+              </button>
+              <button class="btn-green" onclick="applyAdvancedFilters()">
+                <i class="fa-solid fa-check"></i> اعمال
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- گروه پروفایل و تغییر تم (هماهنگ با .profile-group) -->
+        <div class="profile-group">
+          <button class="theme-btn" id="themeSwitchBtn" title="تغییر تم تاریک / روشن" onclick="toggleTheme()">
+            <i class="fa-solid fa-moon" id="themeIcon"></i>
+          </button>
+
+          <div class="profile-wrap" id="profileWrap">
+            <div class="avatar-circle" id="headerAvatar" onclick="toggleProfileDropdown()">A</div>
+            <div class="profile-dropdown" id="profileDropdown">
+              <div class="profile-dropdown-header">
+                <div style="font-weight:700;" id="profDropName">Aylin</div>
+                <div style="font-size:12px; color:var(--text-muted);" id="profDropEmail">aylin@odysseus.ir</div>
+              </div>
+              <div class="profile-dropdown-item" onclick="openProfileEditModal()">
+                <i class="fa-solid fa-user-pen"></i>
+                <span>ویرایش پروفایل</span>
+              </div>
+              <div class="profile-dropdown-item" onclick="openSettingsTab('project')">
+                <i class="fa-solid fa-sliders"></i>
+                <span>تنظیمات حساب کاربری</span>
+              </div>
+              <div class="profile-dropdown-item danger" onclick="handleLogout()">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>خروج</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= نمای ۱: بورد کانبان ================= -->
+    <main class="board-container" id="kanbanBoardView"></main>
+
+    <!-- ================= نمای ۲: صفحه زمان‌های کاری ================= -->
+    <section class="worktimes-view" id="workTimesView">
+      <div class="worktimes-toolbar">
+        <div class="wt-toolbar-right">
+          <button class="btn-green" onclick="addWorkTimeRecord()">
+            <i class="fa-solid fa-plus"></i> اضافه کن
+          </button>
+          <input type="text" id="wtTimeInput" class="wt-control" style="width:125px;" placeholder="زمان (01:30:00)">
+          <select id="wtDescSelect" class="wt-control">
+            <option value="توسعه و کدنویسی">توضیحات: توسعه و کدنویسی</option>
+            <option value="بررسی و تست">توضیحات: بررسی و تست</option>
+            <option value="جلسه هماهنگی">توضیحات: جلسه هماهنگی</option>
+            <option value="تحلیل سیستم">توضیحات: تحلیل سیستم</option>
+          </select>
+          <select id="wtTaskSelect" class="wt-control">
+            <option value="">انتخاب کار (تسک)...</option>
+          </select>
+        </div>
+
+        <div class="wt-toolbar-left">
+          <button class="btn-outline" onclick="exportWorkTimes()">
+            <i class="fa-solid fa-download"></i> گرفتن خروجی
+          </button>
+          <select id="wtAggregateSelect" class="wt-control" style="min-width:130px;" onchange="renderWorkTimesView()">
+            <option value="none">تجمیع: عادی</option>
+            <option value="task">تجمیع بر اساس کار</option>
+            <option value="desc">تجمیع بر اساس توضیحات</option>
+          </select>
+          <div class="wt-total-badge" id="wtTotalBadge">زمان: ۰۰:۰۰:۰۰</div>
+        </div>
+      </div>
+
+      <div class="wt-table-card">
+        <div class="wt-row header">
+          <span>عنوان کار</span>
+          <span>توضیحات</span>
+          <span>کاربر</span>
+          <span>مدت زمان</span>
+          <span>حذف</span>
+        </div>
+        <div id="wtRecordsList"></div>
+      </div>
+    </section>
+
+    <!-- ================= نمای ۳: محیط گفتگوها (Chat System) ================= -->
+    <section class="chat-module-view" id="chatModuleView">
+      <div class="chat-inner-sidebar">
+        <div>
+          <div class="chat-side-section-title">
+            <span><i class="fa-solid fa-users"></i> اعضا</span>
+            <span id="chatMembersCount" style="font-size:12px; color:var(--text-muted);"></span>
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <input type="text" id="addChatMemberInput" class="input-field" style="padding:6px 10px; font-size:12.5px;" placeholder="افزودن عضو به گفتگو..." onkeydown="if(event.key==='Enter') addMemberToActiveChat()">
+            <button class="btn-green" style="padding:6px 12px;" onclick="addMemberToActiveChat()"><i class="fa-solid fa-plus"></i></button>
+          </div>
+          <div id="chatRoomMembersList"></div>
+        </div>
+
+        <div>
+          <div class="chat-side-section-title">
+            <span><i class="fa-solid fa-folder-open"></i> فایل‌ها</span>
+          </div>
+          <div id="chatRoomFilesList" style="font-size:13px; color:var(--text-muted);"></div>
+        </div>
+      </div>
+
+      <div class="chat-main-area">
+        <div class="chat-main-header">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span id="activeChatRoomTitle">گفتگو</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="btn-outline" style="color:var(--danger); border-color:var(--danger-soft);" id="deleteActiveChatHeaderBtn" onclick="deleteActiveChatRoom()">
+              <i class="fa-solid fa-xmark"></i> حذف این گفتگو
+            </button>
+          </div>
+        </div>
+
+        <div class="chat-messages-container" id="chatMessagesContainer"></div>
+
+        <div class="chat-input-bar">
+          <div class="chat-attach-icons">
+            <button class="icon-circle-btn" title="منشن کردن اعضا (@)" onclick="insertMentionInChat()">
+              <i class="fa-solid fa-at"></i>
+            </button>
+            <input type="file" id="chatFileInput" style="display:none;" onchange="handleChatFileUpload(this)">
+            <button class="icon-circle-btn" title="پیوست فایل" onclick="document.getElementById('chatFileInput').click()">
+              <i class="fa-solid fa-paperclip"></i>
+            </button>
+          </div>
+          <textarea id="chatMessageTextarea" placeholder="متن پیام..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendChatRoomMessage();}"></textarea>
+          <button class="btn-green" style="height:44px; padding:0 22px;" onclick="sendChatRoomMessage()">
+            <i class="fa-solid fa-paper-plane"></i> ارسال
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= نمای ۴: تنظیمات سیستم (Settings) ================= -->
+    <section class="settings-view" id="settingsModuleView">
+      <div class="settings-container">
+        <div class="settings-main-tabs">
+          <div class="settings-main-tab active" data-tab="project" onclick="switchSettingsMainTab('project')">تنظیمات پروژه</div>
+          <div class="settings-main-tab" data-tab="teams" onclick="switchSettingsMainTab('teams')">ویرایش تیم‌ها و دسترسی‌ها</div>
+          <div class="settings-main-tab" data-tab="integrations" onclick="switchSettingsMainTab('integrations')">درونی‌سازی</div>
+        </div>
+
+        <div id="settingsTabProject">
+          <div class="settings-sub-tabs" id="projectSubTabs">
+            <div class="settings-sub-tab active" onclick="switchProjectSubTab('overview', this)">نمای کلی</div>
+            <div class="settings-sub-tab" onclick="switchProjectSubTab('sections', this)">بخش‌ها</div>
+            <div class="settings-sub-tab" onclick="switchProjectSubTab('colors', this)">رنگ‌ها</div>
+            <div class="settings-sub-tab" onclick="switchProjectSubTab('features', this)">امکانات</div>
+            <div class="settings-sub-tab" onclick="switchProjectSubTab('billing', this)">پرداخت</div>
+            <div class="settings-sub-tab" onclick="switchProjectSubTab('advanced', this)">پیشرفته</div>
+          </div>
+          <div class="settings-body-content" id="projectSubTabContent"></div>
+        </div>
+
+        <div id="settingsTabTeams" style="display:none;" class="settings-body-content">
+          <div class="teams-two-col">
+            <div class="teams-col-box">
+              <h4 style="margin-bottom:12px; color:var(--dark-green);">لیست تیم‌ها</h4>
+              <div style="display:flex; gap:6px; margin-bottom:14px;">
+                <input type="text" id="newTeamTitleInput" class="input-field" placeholder="عنوان تیم جدید..." onkeydown="if(event.key==='Enter') addNewTeam()">
+                <button class="btn-gold" onclick="addNewTeam()"><i class="fa-solid fa-plus"></i></button>
+              </div>
+              <div id="teamsListContainer"></div>
+            </div>
+
+            <div class="teams-col-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h4 id="selectedTeamHeader" style="color:var(--dark-green);">افراد تیم: مدیر</h4>
+              </div>
+              <div style="display:flex; gap:6px; margin-bottom:14px;">
+                <input type="text" id="newTeamMemberInput" class="input-field" placeholder="نام یا ایمیل عضو جدید..." onkeydown="if(event.key==='Enter') addMemberToSelectedTeam()">
+                <button class="btn-green" onclick="addMemberToSelectedTeam()">افزودن عضو</button>
+              </div>
+              <div id="teamMembersContainer"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="settingsTabIntegrations" style="display:none;" class="settings-body-content">
+          <div class="integration-list">
+            <div class="integration-item">
+              <div class="integration-info">
+                <div class="integration-icon"><i class="fa-brands fa-dropbox"></i></div>
+                <div>
+                  <div style="font-weight:700; font-size:15px;">Dropbox</div>
+                  <div style="color:var(--text-muted); font-size:13px;">اتصال حساب دراپ‌باکس برای پیوست مستقیم فایل‌ها به کارها</div>
+                </div>
+              </div>
+              <button class="btn-green" onclick="toggleConnectBtn(this)">اتصال</button>
+            </div>
+
+            <div class="integration-item">
+              <div class="integration-info">
+                <div class="integration-icon"><i class="fa-brands fa-google-drive"></i></div>
+                <div>
+                  <div style="font-weight:700; font-size:15px;">Google Drive</div>
+                  <div style="color:var(--text-muted); font-size:13px;">دسترسی و اشتراک‌گذاری اسناد گوگل درایو در کارت‌های پروژه</div>
+                </div>
+              </div>
+              <button class="btn-green" onclick="toggleConnectBtn(this)">اتصال</button>
+            </div>
+
+            <div class="integration-item">
+              <div class="integration-info">
+                <div class="integration-icon"><i class="fa-regular fa-calendar-check"></i></div>
+                <div>
+                  <div style="font-weight:700; font-size:15px;">Google Calendar</div>
+                  <div style="color:var(--text-muted); font-size:13px;">همگام‌سازی سررسید کارها با تقویم گوگل</div>
+                </div>
+              </div>
+              <button class="btn-green" onclick="toggleConnectBtn(this)">اتصال</button>
+            </div>
+
+            <div class="integration-item">
+              <div class="integration-info">
+                <div class="integration-icon"><i class="fa-brands fa-github"></i></div>
+                <div>
+                  <div style="font-weight:700; font-size:15px;">کامیت‌های Github</div>
+                  <div style="color:var(--text-muted); font-size:13px;">اتصال کامیت‌های مخزن گیت‌هاب به تسک‌های مربوطه با شماره کار</div>
+                </div>
+              </div>
+              <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+            </div>
+
+            <div class="integration-item">
+              <div class="integration-info">
+                <div class="integration-icon"><i class="fa-brands fa-gitlab"></i></div>
+                <div>
+                  <div style="font-weight:700; font-size:15px;">کامیت‌های Gitlab</div>
+                  <div style="color:var(--text-muted); font-size:13px;">دریافت خودکار گزارش کامیت‌ها و Merge Requestهای گیت‌لب</div>
+                </div>
+              </div>
+              <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
+            </div>
+
+            <div class="integration-item">
+              <div class="integration-info">
+                <div class="integration-icon"><i class="fa-regular fa-envelope"></i></div>
+                <div>
+                  <div style="font-weight:700; font-size:15px;">پاسخ با ایمیل</div>
+                  <div style="color:var(--text-muted); font-size:13px;">امکان ثبت دیدگاه روی کارها از طریق پاسخ دادن مستقیم به ایمیل اطلاع‌رسانی</div>
+                </div>
+              </div>
+              <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= مودال ۱: جزئیات تسک ================= -->
+  <div id="taskModalOverlay" class="modal-backdrop" onclick="if(event.target.id==='taskModalOverlay') closeTaskModal()">
+    <div class="task-modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-header-right">
+          <div class="avatar-circle" id="modalCreatorAvatar">A</div>
+          <div style="flex:1;">
+            <input type="text" id="modalTaskTitle" class="modal-title-input" onchange="updateActiveTaskTitle(this.value)">
+            <div style="font-size:12px; color:var(--text-muted); margin-top:3px;" id="modalTaskMeta"></div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button class="btn-gold" onclick="openAiChatFromModal()">
+            <i class="fa-solid fa-headset"></i>
+            <span>تماس با ما</span>
+          </button>
+          <button class="corner-close-btn" style="width:28px; height:28px; font-size:20px;" title="بستن پنجره" onclick="closeTaskModal()">×</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- ستون راست مودال (۷۰٪) -->
+        <div class="modal-main-col">
+          <div style="display:flex; gap:14px;">
+            <span class="action-link-btn" onclick="toggleDescEditor()">
+              <i class="fa-solid fa-pencil"></i> افزودن توضیحات
+            </span>
+            <span class="action-link-btn" onclick="document.getElementById('modalColorBar').classList.toggle('show')">
+              <i class="fa-solid fa-tag"></i> افزودن برچسب
+            </span>
+          </div>
+
+          <div class="tool-sub-panel" id="modalColorBar">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:13px; font-weight:700;">رنگ نوار کارت:</span>
+              <span style="width:24px;height:24px;border-radius:6px;background:#7bb661;cursor:pointer;" onclick="setTaskColor('#7bb661')"></span>
+              <span style="width:24px;height:24px;border-radius:6px;background:#4f7942;cursor:pointer;" onclick="setTaskColor('#4f7942')"></span>
+              <span style="width:24px;height:24px;border-radius:6px;background:#b59a53;cursor:pointer;" onclick="setTaskColor('#b59a53')"></span>
+              <span style="width:24px;height:24px;border-radius:6px;background:#dc2626;cursor:pointer;" onclick="setTaskColor('#dc2626')"></span>
+              <button class="btn-outline" style="margin-right:auto; padding:3px 10px;" onclick="setTaskColor('')">حذف رنگ</button>
+            </div>
+          </div>
+
+          <div id="modalDescDisplay" style="display:none; background:var(--bg-body); padding:12px 14px; border-radius:var(--radius-md); border:1px solid var(--border-color);"></div>
+          <div id="modalDescEditor" style="display:none; flex-direction:column; gap:8px;">
+            <textarea id="modalDescTextarea" class="input-field" rows="3" placeholder="توضیحات تسک..."></textarea>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button class="btn-outline" onclick="toggleDescEditor(false)">انصراف</button>
+              <button class="btn-green" onclick="saveTaskDescription()">ذخیره</button>
+            </div>
+          </div>
+
+          <!-- بخش چک‌لیست -->
+          <div id="modalChecklistSection" style="display:none;">
+            <div style="font-weight:700; color:var(--dark-green); margin-bottom:8px; border-bottom:2px solid var(--border-color); padding-bottom:6px;">
+              <i class="fa-solid fa-list-check"></i> لیست انتخاب
+            </div>
+            <div id="modalChecklistItems"></div>
+          </div>
+
+          <!-- بخش فایل‌ها -->
+          <div>
+            <div style="font-weight:700; color:var(--dark-green); margin-bottom:8px; border-bottom:2px solid var(--border-color); padding-bottom:6px;">
+              <i class="fa-solid fa-paperclip"></i> فایل‌ها
+            </div>
+            <div class="file-drop-zone">
+              <span>فایل را اینجا بیندازید</span>
+              <input type="file" id="modalFileInput" style="display:none;" onchange="handleTaskFileUpload(this)">
+              <button class="btn-green" onclick="document.getElementById('modalFileInput').click()">انتخاب فایل</button>
+            </div>
+            <div id="modalFilesList" style="margin-top:8px; display:flex; flex-direction:column; gap:6px;"></div>
+          </div>
+
+          <!-- بخش دیدگاه‌ها -->
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--border-color); padding-bottom:6px; margin-bottom:10px;">
+              <span style="font-weight:700; color:var(--dark-green);"><i class="fa-regular fa-comment-dots"></i> دیدگاه‌ها</span>
+              <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+            </div>
+            <textarea id="modalCommentInput" class="input-field" rows="3" placeholder="متن دیدگاه..."></textarea>
+            <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+              <button class="btn-green" onclick="submitTaskComment()">ارسال</button>
+            </div>
+            <div id="modalCommentsList" style="margin-top:12px; display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+
+        <!-- ستون چپ مودال (ابزارها - ۳۰٪) -->
+        <div class="modal-tools-col">
+          <div class="tool-item" onclick="cycleTaskStatus()">
+            <i class="fa-regular fa-circle-dot"></i>
+            <span id="toolCurrentStatus" style="font-weight:700;">برای انجام</span>
+          </div>
+          <div class="tool-item" style="cursor:default;">
+            <i class="fa-solid fa-list-ul"></i>
+            <span id="toolCurrentList">لیست</span>
+          </div>
+          <hr style="border:none; border-top:1px solid var(--border-color); margin:6px 0;">
+
+          <div class="tool-item" onclick="toggleToolSubPanel('subDueDate')">
+            <i class="fa-regular fa-calendar-check"></i>
+            <span id="toolDueDateLabel">تعیین سررسید</span>
+          </div>
+          <div class="tool-sub-panel" id="subDueDate">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <select id="modalCalMonth" style="background:var(--bg-body); border:1px solid var(--border-color); border-radius:6px; padding:3px 6px; font-size:12px;" onchange="renderModalJalaliGrid()"></select>
+              <button style="font-size:12px; color:var(--danger); font-weight:700;" onclick="setTaskDueDate('')">پاک کردن</button>
+            </div>
+            <input type="text" id="customDueDateInput" class="input-field" style="margin-bottom:6px; padding:6px 10px;" placeholder="تاریخ دلخواه (مثلاً ۱۴ آذر)..." onchange="setTaskDueDate(this.value)">
+            <div class="jalali-grid" id="dueDateGrid"></div>
+          </div>
+
+          <div class="tool-item" onclick="toggleToolSubPanel('subChecklist')">
+            <i class="fa-solid fa-check-double"></i>
+            <span>افزودن لیست انتخاب</span>
+          </div>
+          <div class="tool-sub-panel" id="subChecklist">
+            <input type="text" id="newCheckItemInput" class="input-field" style="margin-bottom:6px; padding:6px 10px;" placeholder="عنوان مورد..." onkeydown="if(event.key==='Enter') addChecklistItem()">
+            <button class="btn-green" style="width:100%; justify-content:center;" onclick="addChecklistItem()">افزودن</button>
+          </div>
+
+          <div class="tool-item" style="color:var(--danger);" onclick="archiveCurrentTask()">
+            <i class="fa-solid fa-trash-can" style="color:var(--danger);"></i>
+            <span>حذف / بایگانی تسک</span>
+          </div>
+          <hr style="border:none; border-top:1px solid var(--border-color); margin:6px 0;">
+
+          <div class="tool-item" onclick="toggleToolSubPanel('subTimeLog')">
+            <i class="fa-solid fa-stopwatch"></i>
+            <span>ثبت زمان</span>
+          </div>
+          <div class="tool-sub-panel" id="subTimeLog">
+            <input type="text" id="modalTimeLogInput" class="input-field" style="margin-bottom:6px; padding:6px 10px;" placeholder="مثلاً 01:30:00">
+            <button class="btn-gold" style="width:100%; justify-content:center;" onclick="saveModalTimeLog()">ثبت</button>
+          </div>
+
+          <div class="tool-item" style="cursor:default; color:var(--dark-green); font-weight:700;">
+            <i class="fa-regular fa-clock"></i>
+            <span id="toolTotalTime">کل زمان: ۰۰:۰۰:۰۰</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= مودال ۲: ایجاد گفتگوی جدید ================= -->
+  <div id="newChatModalOverlay" class="modal-backdrop" onclick="if(event.target.id==='newChatModalOverlay') closeNewChatModal()">
+    <div class="compact-modal" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="color:var(--dark-green);"><i class="fa-regular fa-comments" style="color:var(--primary-green);"></i> ایجاد گفتگوی جدید</h3>
+        <button class="corner-close-btn" style="font-size:18px;" onclick="closeNewChatModal()">×</button>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label style="display:block; margin-bottom:6px; font-weight:700;">عنوان گفتگو</label>
+        <input type="text" id="newChatTitleInput" class="input-field" placeholder="خالی بگذارید تا به ترتیب (گفتگوی ۱، ۲...) نام‌گذاری شود" onkeydown="if(event.key==='Enter') createNewChatSubmit()">
+      </div>
+
+      <div style="margin-bottom:18px;">
+        <label style="display:block; margin-bottom:6px; font-weight:700;">اعضا</label>
+        <input type="text" id="newChatMemberSearch" class="input-field" style="margin-bottom:8px;" placeholder="جستجوی اعضا..." oninput="filterChatModalMembers(this.value)">
+        <div id="newChatMembersChecklist" style="max-height:115px; overflow-y:auto; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:8px 12px; background:var(--bg-body);"></div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn-outline" onclick="closeNewChatModal()">انصراف</button>
+        <button class="btn-green" onclick="createNewChatSubmit()">درست کن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= مودال ۳: ویرایش پروفایل کاربری ================= -->
+  <div id="profileModalOverlay" class="modal-backdrop" onclick="if(event.target.id==='profileModalOverlay') closeProfileModal()">
+    <div class="compact-modal" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="color:var(--dark-green);"><i class="fa-solid fa-user-gear" style="color:var(--primary-green);"></i> ویرایش پروفایل</h3>
+        <button class="corner-close-btn" style="font-size:18px;" onclick="closeProfileModal()">×</button>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="display:block; margin-bottom:6px; font-weight:700;">نام نمایشی</label>
+        <input type="text" id="editProfileNameInput" class="input-field">
+      </div>
+      <div style="margin-bottom:18px;">
+        <label style="display:block; margin-bottom:6px; font-weight:700;">ایمیل</label>
+        <input type="email" id="editProfileEmailInput" class="input-field">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn-outline" onclick="closeProfileModal()">انصراف</button>
+        <button class="btn-green" onclick="saveProfileChanges()">ذخیره تغییرات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= مودال ۴: جابجایی و مدیریت پروژه‌ها ================= -->
+  <div id="projectModalOverlay" class="modal-backdrop" onclick="if(event.target.id==='projectModalOverlay') closeProjectModal()">
+    <div class="compact-modal" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="color:var(--dark-green);"><i class="fa-solid fa-folder-tree" style="color:var(--primary-green);"></i> پروژه‌های فضای کاری</h3>
+        <button class="corner-close-btn" style="font-size:18px;" onclick="closeProjectModal()">×</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <input type="text" id="newProjectTitleInput" class="input-field" placeholder="عنوان پروژه جدید..." onkeydown="if(event.key==='Enter') createNewProject()">
+        <button class="btn-green" onclick="createNewProject()">بساز</button>
+      </div>
+      <div id="projectsListContainer" style="display:flex; flex-direction:column; gap:8px; max-height:200px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- ================= ۸. چت‌بات هوش مصنوعی شناور قابل جابجایی ================= -->
+  <button class="ai-fab-btn" id="aiFabBtn" title="تماس با ما (برای جابجایی بکشید)">
+    <i class="fa-solid fa-comment-medical"></i>
+  </button>
+
+  <div class="ai-chat-widget" id="aiChatWidget">
+    <div class="ai-widget-header" id="aiWidgetHeader" title="برای جابجایی پنجره بکشید">
+      <span>
+        <i class="fa-solid fa-grip-vertical" style="opacity:0.75; margin-left:6px; font-size:12px;"></i>
+        <i class="fa-solid fa-robot" style="color:#ffffff; margin-left:6px;"></i>
+        تماس با ما
+      </span>
+      <button style="color:#fff; font-size:18px; width:24px; height:24px; display:grid; place-items:center;" onclick="toggleAiChatWidget(false)">×</button>
+    </div>
+    <div class="ai-widget-messages" id="aiWidgetMessages">
+      <div class="ai-msg bot">مشکل یا درخواست خود را مطرح کنید...</div>
+    </div>
+    <div class="ai-widget-footer">
+      <input type="text" id="aiWidgetInput" class="input-field" placeholder="پیام خود را بنویسید..." onkeydown="if(event.key==='Enter') sendAiWidgetMessage()">
+      <button class="btn-green" onclick="sendAiWidgetMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+  <!-- ================= ۹. منوی راست‌کلیک اختصاصی ================= -->
+  <div class="custom-context-menu" id="customContextMenu"></div>
+
+  <!-- ================= منطق جاوااسکریپت (Vanilla JS SPA) ================= -->
+  <script>
+    const STORAGE_KEY = 'odysseus_green_gold_spa_v3';
+
+    const JALALI_MONTHS = [
+      { name: 'فروردین', days: 31 },
+      { name: 'اردیبهشت', days: 31 },
+      { name: 'خرداد', days: 31 },
+      { name: 'تیر', days: 31 },
+      { name: 'مرداد', days: 31 },
+      { name: 'شهریور', days: 31 },
+      { name: 'مهر', days: 30 },
+      { name: 'آبان', days: 30 },
+      { name: 'آذر', days: 30 },
+      { name: 'دی', days: 30 },
+      { name: 'بهمن', days: 30 },
+      { name: 'اسفند', days: 29 }
+    ];
+
+    const defaultState = {
+      theme: 'light',
+      user: {
+        name: 'Aylin',
+        email: 'aylin@odysseus.ir'
+      },
+      activeProjectId: 'proj-1',
+      projects: [
+        { id: 'proj-1', title: 'پروژه Odysseus', org: 'سازمان فناوری ادیسه' }
+      ],
+      activeSheetId: 'sheet-1',
+      activeChatId: null,
+      chatAutoCounter: 0,
+      selectedTeamId: 'team-admin',
+      aiFabPos: null,
+      sheets: [
+        {
+          id: 'sheet-1',
+          title: 'صفحه پیشفرض',
+          lists: []
+        }
+      ],
+      chats: [],
+      workTimes: [],
+      teams: [
+        { id: 'team-admin', title: 'مدیر', members: ['Aylin', 'آرمان محمدی'] },
+        { id: 'team-sup', title: 'ناظر', members: ['نیکا رحیمی'] }
+      ],
+      allMembers: ['Aylin', 'آرمان محمدی', 'نیکا رحیمی', 'کیان حسینی', 'تارا کریمی']
+    };
+
+    let state = loadState();
+    let draggedTaskMeta = null;
+    let activeModalTaskRef = null;
+    let activeSearchFilters = {
+      query: '',
+      member: '',
+      section: '',
+      due: '',
+      color: '',
+      hasFile: false,
+      hasComment: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...JSON.parse(JSON.stringify(defaultState)), ...parsed };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function toFaNum(num) {
+      return String(num).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function getActiveProject() {
+      return state.projects.find(p => p.id === state.activeProjectId) || state.projects[0];
+    }
+
+    function getActiveSheet() {
+      return state.sheets.find(s => s.id === state.activeSheetId) || state.sheets[0];
+    }
+
+    // ================= ۱. مدیریت تم و پروفایل و پروژه‌ها =================
+    function applyTheme() {
+      const icon = document.getElementById('themeIcon');
+      if (state.theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        icon.className = 'fa-solid fa-sun';
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        icon.className = 'fa-solid fa-moon';
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    }
+
+    function renderUserProfileHeader() {
+      const initial = (state.user.name || 'A')[0].toUpperCase();
+      document.getElementById('headerAvatar').textContent = initial;
+      document.getElementById('profDropName').textContent = state.user.name;
+      document.getElementById('profDropEmail').textContent = state.user.email;
+      const activeProj = getActiveProject();
+      document.getElementById('sidebarProjectTitle').textContent = activeProj.title;
+    }
+
+    function toggleProfileDropdown() {
+      document.getElementById('profileDropdown').classList.toggle('show');
+    }
+
+    function openProfileEditModal() {
+      document.getElementById('profileDropdown').classList.remove('show');
+      document.getElementById('editProfileNameInput').value = state.user.name;
+      document.getElementById('editProfileEmailInput').value = state.user.email;
+      document.getElementById('profileModalOverlay').classList.add('show');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModalOverlay').classList.remove('show');
+    }
+
+    function saveProfileChanges() {
+      const name = document.getElementById('editProfileNameInput').value.trim();
+      const email = document.getElementById('editProfileEmailInput').value.trim();
+      if (name) state.user.name = name;
+      if (email) state.user.email = email;
+      saveState();
+      renderUserProfileHeader();
+      closeProfileModal();
+    }
+
+    function handleLogout() {
+      if (confirm('آیا مایلید فضای کاری به حالت خام اولیه بازنشانی شود؟')) {
+        localStorage.removeItem(STORAGE_KEY);
+        state = JSON.parse(JSON.stringify(defaultState));
+        initApp();
+      }
+    }
+
+    // مدیریت پروژه‌ها
+    function openProjectSwitcherModal() {
+      renderProjectsModalList();
+      document.getElementById('projectModalOverlay').classList.add('show');
+    }
+
+    function closeProjectModal() {
+      document.getElementById('projectModalOverlay').classList.remove('show');
+    }
+
+    function renderProjectsModalList() {
+      const box = document.getElementById('projectsListContainer');
+      box.innerHTML = state.projects.map(p => `
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border-radius:var(--radius-md); border:1px solid ${p.id === state.activeProjectId ? 'var(--primary-green)' : 'var(--border-color)'}; background:${p.id === state.activeProjectId ? 'var(--green-soft)' : 'var(--bg-body)'}; cursor:pointer;">
+          <span style="font-weight:700; flex:1;" onclick="selectProject('${p.id}')">${escapeHtml(p.title)}</span>
+          ${state.projects.length > 1 ? `<button class="corner-close-btn" title="حذف پروژه" onclick="deleteProject('${p.id}')">×</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function createNewProject() {
+      const inp = document.getElementById('newProjectTitleInput');
+      const title = inp.value.trim();
+      if (!title) return inp.focus();
+      const newProj = { id: 'proj-' + Date.now(), title, org: 'سازمان فناوری ادیسه' };
+      state.projects.push(newProj);
+      state.activeProjectId = newProj.id;
+      inp.value = '';
+      saveState();
+      renderUserProfileHeader();
+      renderProjectsModalList();
+    }
+
+    function selectProject(projId) {
+      state.activeProjectId = projId;
+      saveState();
+      renderUserProfileHeader();
+      closeProjectModal();
+    }
+
+    function deleteProject(projId) {
+      if (state.projects.length <= 1) return;
+      state.projects = state.projects.filter(p => p.id !== projId);
+      if (state.activeProjectId === projId) state.activeProjectId = state.projects[0].id;
+      saveState();
+      renderUserProfileHeader();
+      renderProjectsModalList();
+    }
+
+    // ================= ۲. مدیریت تب‌ها (Sheets) و بورد کانبان =================
+    const SECTION_META = [
+      { key: 'todo', label: 'برای انجام', dotClass: 'dot-todo' },
+      { key: 'doing', label: 'در حال انجام', dotClass: 'dot-doing' },
+      { key: 'done', label: 'انجام شده', dotClass: 'dot-done' }
+    ];
+
+    function renderTabs() {
+      const bar = document.getElementById('sheetsTabBar');
+      let html = state.sheets.map(s => `
+        <div class="sheet-tab ${s.id === state.activeSheetId ? 'active' : ''}"
+             onclick="selectSheet('${s.id}')"
+             oncontextmenu="openSheetContextMenu(event, '${s.id}')">
+          <span>${escapeHtml(s.title)}</span>
+          ${state.sheets.length > 1 ? `<span class="corner-close-btn" title="حذف صفحه" onclick="deleteSheetById(event, '${s.id}')">×</span>` : ''}
+        </div>
+      `).join('');
+
+      html += `
+        <button class="tab-action-btn" title="ایجاد صفحه جدید" onclick="toggleNewSheetPopover(event)">
+          <i class="fa-solid fa-plus"></i>
+        </button>
+        <button class="tab-action-btn" title="تنظیمات پروژه" onclick="openSettingsTab('project')">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+      `;
+      bar.innerHTML = html;
+    }
+
+    function selectSheet(sheetId) {
+      state.activeSheetId = sheetId;
+      saveState();
+      switchMainMenu('tasks');
+      renderTabs();
+      renderBoard();
+    }
+
+    function deleteSheetById(e, sheetId) {
+      if (e) e.stopPropagation();
+      if (state.sheets.length <= 1) return;
+      state.sheets = state.sheets.filter(s => s.id !== sheetId);
+      if (state.activeSheetId === sheetId) {
+        state.activeSheetId = state.sheets[0].id;
+      }
+      saveState();
+      renderTabs();
+      renderBoard();
+    }
+
+    function renameSheetById(sheetId) {
+      const sheet = state.sheets.find(s => s.id === sheetId);
+      if (!sheet) return;
+      const newName = prompt('نام جدید صفحه را وارد کنید:', sheet.title);
+      if (newName && newName.trim()) {
+        sheet.title = newName.trim();
+        saveState();
+        renderTabs();
+      }
+    }
+
+    function toggleNewSheetPopover(e) {
+      e.stopPropagation();
+      const pop = document.getElementById('newSheetPopover');
+      pop.classList.toggle('show');
+      const input = document.getElementById('newSheetInput');
+      input.value = '';
+      input.focus();
+    }
+
+    function closeAllPopovers() {
+      document.getElementById('newSheetPopover').classList.remove('show');
+    }
+
+    function confirmAddSheet() {
+      const input = document.getElementById('newSheetInput');
+      const title = input.value.trim();
+      if (!title) return input.focus();
+
+      const newSheet = {
+        id: 'sheet-' + Date.now(),
+        title,
+        lists: []
+      };
+      state.sheets.push(newSheet);
+      state.activeSheetId = newSheet.id;
+      saveState();
+      closeAllPopovers();
+      renderTabs();
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const sheet = getActiveSheet();
+      const board = document.getElementById('kanbanBoardView');
+
+      let html = sheet.lists.map(list => {
+        const sectionsHtml = SECTION_META.map(sec => {
+          if (activeSearchFilters.section && activeSearchFilters.section !== sec.key) {
+            return '';
+          }
+
+          const rawTasks = list.sections[sec.key] || [];
+          const filteredTasks = rawTasks.filter(taskMatchesFilters);
+
+          const cardsHtml = filteredTasks.map(task => `
+            <div class="task-card"
+                 draggable="true"
+                 ondragstart="onDragStart(event, '${list.id}', '${sec.key}', '${task.id}')"
+                 ondragend="onDragEnd(event)"
+                 oncontextmenu="openTaskContextMenu(event, '${list.id}', '${sec.key}', '${task.id}')"
+                 onclick="openTaskModal('${list.id}', '${sec.key}', '${task.id}')">
+              ${task.labelColor ? `<div class="task-label-strip" style="background:${task.labelColor}"></div>` : ''}
+              <div class="task-card-top-row">
+                <div class="task-card-title">${escapeHtml(task.title)}</div>
+                <button class="corner-close-btn task-card-del-btn" title="حذف سریع تسک" onclick="deleteTaskDirect(event, '${list.id}', '${sec.key}', '${task.id}')">×</button>
+              </div>
+              <div class="task-card-footer">
+                <div class="task-badges">
+                  ${task.description ? `<span title="دارای توضیحات"><i class="fa-solid fa-align-right"></i></span>` : ''}
+                  ${(task.comments && task.comments.length) ? `<span><i class="fa-regular fa-comment"></i> ${toFaNum(task.comments.length)}</span>` : ''}
+                  ${(task.files && task.files.length) ? `<span><i class="fa-solid fa-paperclip"></i> ${toFaNum(task.files.length)}</span>` : ''}
+                  ${task.dueDate ? `<span class="task-due-badge"><i class="fa-regular fa-calendar"></i> ${escapeHtml(task.dueDate)}</span>` : ''}
+                </div>
+                <div class="avatar-xs" title="${escapeHtml(task.creator || state.user.name)}">${(task.creator || state.user.name)[0]}</div>
+              </div>
+            </div>
+          `).join('');
+
+          return `
+            <div class="status-section">
+              <div class="status-header">
+                <div class="status-title-wrap">
+                  <span class="status-dot ${sec.dotClass}"></span>
+                  <span>${sec.label} (${toFaNum(filteredTasks.length)})</span>
+                </div>
+                <button class="add-task-trigger" title="افزودن تسک جدید" onclick="openInlineTaskForm('${list.id}', '${sec.key}')">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+
+              <div class="inline-task-form" id="form-${list.id}-${sec.key}">
+                <input type="text" id="input-${list.id}-${sec.key}" class="input-field" style="margin-bottom:8px;"
+                       placeholder="عنوان تسک جدید..."
+                       onkeydown="if(event.key==='Enter') submitInlineTask('${list.id}', '${sec.key}')">
+                <div style="display:flex; justify-content:flex-end; gap:6px;">
+                  <button class="btn-outline" style="padding:4px 10px;" onclick="closeInlineTaskForm('${list.id}', '${sec.key}')">انصراف</button>
+                  <button class="btn-green" style="padding:4px 12px;" onclick="submitInlineTask('${list.id}', '${sec.key}')">ثبت</button>
+                </div>
+              </div>
+
+              <div class="tasks-dropzone"
+                   ondragover="event.preventDefault(); this.classList.add('drag-over')"
+                   ondragleave="this.classList.remove('drag-over')"
+                   ondrop="onDropTask(event, '${list.id}', '${sec.key}')">
+                ${cardsHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="list-column" oncontextmenu="openListContextMenu(event, '${list.id}')">
+            <div class="list-header">
+              <span class="list-title">${escapeHtml(list.title)}</span>
+              <button class="corner-close-btn" title="حذف لیست" onclick="deleteListColumn('${list.id}')">×</button>
+            </div>
+            <div class="list-body">
+              ${sectionsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      html += `
+        <div class="new-list-column">
+          <div class="new-list-trigger" id="newListTriggerBtn" onclick="openNewListForm()">
+            <i class="fa-solid fa-plus"></i>
+            <span>ایجاد لیست جدید</span>
+          </div>
+          <div class="new-list-form" id="newListFormBox">
+            <input type="text" id="newListTitleInput" class="input-field" style="margin-bottom:10px;"
+                   placeholder="عنوان لیست جدید را وارد کنید..."
+                   onkeydown="if(event.key==='Enter') submitNewList()">
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button class="btn-outline" onclick="closeNewListForm()">انصراف</button>
+              <button class="btn-green" onclick="submitNewList()">ساخت لیست</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      board.innerHTML = html;
+    }
+
+    function openNewListForm() {
+      document.getElementById('newListTriggerBtn').style.display = 'none';
+      const box = document.getElementById('newListFormBox');
+      box.classList.add('active');
+      const input = document.getElementById('newListTitleInput');
+      input.value = '';
+      input.focus();
+    }
+
+    function closeNewListForm() {
+      document.getElementById('newListTriggerBtn').style.display = 'flex';
+      document.getElementById('newListFormBox').classList.remove('active');
+    }
+
+    function submitNewList() {
+      const input = document.getElementById('newListTitleInput');
+      const title = input.value.trim();
+      if (!title) return input.focus();
+
+      const sheet = getActiveSheet();
+      sheet.lists.push({
+        id: 'list-' + Date.now(),
+        title,
+        sections: { todo: [], doing: [], done: [] }
+      });
+
+      saveState();
+      renderBoard();
+    }
+
+    function deleteListColumn(listId) {
+      const sheet = getActiveSheet();
+      sheet.lists = sheet.lists.filter(l => l.id !== listId);
+      saveState();
+      renderBoard();
+    }
+
+    function renameListColumn(listId) {
+      const sheet = getActiveSheet();
+      const list = sheet.lists.find(l => l.id === listId);
+      if (!list) return;
+      const newTitle = prompt('عنوان جدید لیست:', list.title);
+      if (newTitle && newTitle.trim()) {
+        list.title = newTitle.trim();
+        saveState();
+        renderBoard();
+      }
+    }
+
+    function openInlineTaskForm(listId, secKey) {
+      document.querySelectorAll('.inline-task-form').forEach(f => f.classList.remove('active'));
+      const form = document.getElementById(`form-${listId}-${secKey}`);
+      const input = document.getElementById(`input-${listId}-${secKey}`);
+      if (form && input) {
+        form.classList.add('active');
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    function closeInlineTaskForm(listId, secKey) {
+      const form = document.getElementById(`form-${listId}-${secKey}`);
+      if (form) form.classList.remove('active');
+    }
+
+    function submitInlineTask(listId, secKey) {
+      const input = document.getElementById(`input-${listId}-${secKey}`);
+      const title = input.value.trim();
+      if (!title) return input.focus();
+
+      const sheet = getActiveSheet();
+      const list = sheet.lists.find(l => l.id === listId);
+      if (!list) return;
+
+      list.sections[secKey].push({
+        id: 'task-' + Date.now(),
+        title,
+        description: '',
+        creator: state.user.name,
+        createdAt: '۲۲ آبان ۱۴۰۵ - ۱۲:۳۰',
+        labelColor: '',
+        dueDate: '',
+        timeLogged: '۰۰:۰۰:۰۰',
+        files: [],
+        checklist: [],
+        comments: []
+      });
+
+      saveState();
+      renderBoard();
+    }
+
+    function deleteTaskDirect(e, listId, secKey, taskId) {
+      if (e) e.stopPropagation();
+      const sheet = getActiveSheet();
+      const list = sheet.lists.find(l => l.id === listId);
+      if (!list) return;
+      list.sections[secKey] = list.sections[secKey].filter(t => t.id !== taskId);
+      saveState();
+      renderBoard();
+    }
+
+    function moveTaskSectionDirect(listId, fromSecKey, toSecKey, taskId) {
+      if (fromSecKey === toSecKey) return;
+      const sheet = getActiveSheet();
+      const list = sheet.lists.find(l => l.id === listId);
+      if (!list) return;
+      const idx = list.sections[fromSecKey].findIndex(t => t.id === taskId);
+      if (idx === -1) return;
+      const [task] = list.sections[fromSecKey].splice(idx, 1);
+      list.sections[toSecKey].push(task);
+      saveState();
+      renderBoard();
+    }
+
+    // Drag & Drop کارت‌های تسک
+    function onDragStart(e, listId, secKey, taskId) {
+      draggedTaskMeta = { listId, secKey, taskId };
+      e.currentTarget.style.opacity = '0.45';
+    }
+
+    function onDragEnd(e) {
+      e.currentTarget.style.opacity = '1';
+      document.querySelectorAll('.tasks-dropzone').forEach(z => z.classList.remove('drag-over'));
+    }
+
+    function onDropTask(e, targetListId, targetSecKey) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      if (!draggedTaskMeta) return;
+
+      const sheet = getActiveSheet();
+      const srcList = sheet.lists.find(l => l.id === draggedTaskMeta.listId);
+      const tgtList = sheet.lists.find(l => l.id === targetListId);
+      if (!srcList || !tgtList) return;
+
+      const arr = srcList.sections[draggedTaskMeta.secKey];
+      const idx = arr.findIndex(t => t.id === draggedTaskMeta.taskId);
+      if (idx === -1) return;
+
+      const [moved] = arr.splice(idx, 1);
+      tgtList.sections[targetSecKey].push(moved);
+      draggedTaskMeta = null;
+      saveState();
+      renderBoard();
+    }
+
+    // ================= ۳. پنل فیلترهای جستجوی پیشرفته + تقویم شمسی =================
+    function initSearchJalaliSelects() {
+      const searchMonthSel = document.getElementById('searchCalMonth');
+      const modalMonthSel = document.getElementById('modalCalMonth');
+      const optionsHtml = JALALI_MONTHS.map((m, idx) => `<option value="${idx}" ${idx === 7 ? 'selected' : ''}>${m.name}</option>`).join('');
+      searchMonthSel.innerHTML = optionsHtml;
+      modalMonthSel.innerHTML = optionsHtml;
+      renderSearchJalaliGrid();
+    }
+
+    function toggleSearchCalendar(forceShow) {
+      const pop = document.getElementById('searchJalaliPopover');
+      if (typeof forceShow === 'boolean') {
+        pop.classList.toggle('show', forceShow);
+      } else {
+        pop.classList.toggle('show');
+      }
+      renderSearchJalaliGrid();
+    }
+
+    function renderSearchJalaliGrid() {
+      const mIdx = Number(document.getElementById('searchCalMonth').value) || 7;
+      const year = document.getElementById('searchCalYear').value || '۱۴۰۵';
+      const monthObj = JALALI_MONTHS[mIdx];
+      const grid = document.getElementById('searchJalaliGrid');
+      const currentVal = document.getElementById('filterDue').value.trim();
+
+      let html = '';
+      for (let d = 1; d <= monthObj.days; d++) {
+        const dFa = toFaNum(d);
+        const fullDateStr = `${dFa} ${monthObj.name} ${year}`;
+        const shortDateStr = `${dFa} ${monthObj.name}`;
+        const isSel = currentVal === fullDateStr || currentVal === shortDateStr;
+        html += `<div class="jalali-day ${isSel ? 'selected-day' : ''}" onclick="selectSearchJalaliDate('${shortDateStr}')">${dFa}</div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function selectSearchJalaliDate(dateStr) {
+      document.getElementById('filterDue').value = dateStr;
+      document.getElementById('searchJalaliPopover').classList.remove('show');
+      renderSearchJalaliGrid();
+    }
+
+    function clearSearchDueDate() {
+      document.getElementById('filterDue').value = '';
+      document.getElementById('searchJalaliPopover').classList.remove('show');
+      renderSearchJalaliGrid();
+    }
+
+    function openSearchPanel() {
+      document.getElementById('advancedSearchPanel').classList.add('show');
+    }
+
+    function handleLiveSearch(val) {
+      activeSearchFilters.query = val.trim().toLowerCase();
+      renderBoard();
+    }
+
+    function applyAdvancedFilters() {
+      activeSearchFilters.member = document.getElementById('filterMember').value;
+      activeSearchFilters.section = document.getElementById('filterSection').value;
+      activeSearchFilters.due = document.getElementById('filterDue').value.trim();
+      activeSearchFilters.color = document.getElementById('filterColor').value;
+      activeSearchFilters.hasFile = document.getElementById('chkHasFile').checked;
+      activeSearchFilters.hasComment = document.getElementById('chkHasComment').checked;
+
+      document.getElementById('advancedSearchPanel').classList.remove('show');
+      document.getElementById('searchJalaliPopover').classList.remove('show');
+      renderBoard();
+    }
+
+    function taskMatchesFilters(task) {
+      if (activeSearchFilters.query) {
+        const matchTitle = task.title.toLowerCase().includes(activeSearchFilters.query);
+        const matchDesc = (task.description || '').toLowerCase().includes(activeSearchFilters.query);
+        if (!matchTitle && !matchDesc) return false;
+      }
+      if (activeSearchFilters.member && task.creator !== activeSearchFilters.member) return false;
+      if (activeSearchFilters.due && !(task.dueDate || '').includes(activeSearchFilters.due)) return false;
+      if (activeSearchFilters.color && task.labelColor !== activeSearchFilters.color) return false;
+      if (activeSearchFilters.hasFile && (!task.files || !task.files.length)) return false;
+      if (activeSearchFilters.hasComment && (!task.comments || !task.comments.length)) return false;
+      return true;
+    }
+
+    function exportFilteredTasks() {
+      const all = getAllTasksInActiveSheet();
+      const csv = 'Title,Creator,DueDate,TimeLogged\n' + all.map(t => `"${t.title}","${t.creator}","${t.dueDate}","${t.timeLogged}"`).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'odysseus-tasks-export.csv';
+      a.click();
+    }
+
+    // ================= ۴. مودال جزئیات تسک =================
+    function openTaskModal(listId, secKey, taskId) {
+      const sheet = getActiveSheet();
+      const list = sheet.lists.find(l => l.id === listId);
+      if (!list) return;
+      const task = list.sections[secKey].find(t => t.id === taskId);
+      if (!task) return;
+
+      activeModalTaskRef = { task, list, secKey };
+      populateTaskModal();
+      document.getElementById('taskModalOverlay').classList.add('show');
+    }
+
+    function populateTaskModal() {
+      if (!activeModalTaskRef) return;
+      const { task, list, secKey } = activeModalTaskRef;
+
+      document.getElementById('modalCreatorAvatar').textContent = (task.creator || 'A')[0];
+      document.getElementById('modalTaskTitle').value = task.title;
+      document.getElementById('modalTaskMeta').textContent = `توسط: ${task.creator} ، در ${task.createdAt}`;
+
+      const descDisp = document.getElementById('modalDescDisplay');
+      document.getElementById('modalDescEditor').style.display = 'none';
+      if (task.description) {
+        descDisp.style.display = 'block';
+        descDisp.textContent = task.description;
+      } else {
+        descDisp.style.display = 'none';
+      }
+
+      const secObj = SECTION_META.find(s => s.key === secKey);
+      document.getElementById('toolCurrentStatus').textContent = secObj ? secObj.label : 'برای انجام';
+      document.getElementById('toolCurrentList').textContent = `لیست: ${list.title}`;
+
+      document.getElementById('toolDueDateLabel').textContent = task.dueDate ? `سررسید: ${task.dueDate}` : 'تعیین سررسید';
+      document.getElementById('customDueDateInput').value = task.dueDate || '';
+      document.getElementById('toolTotalTime').textContent = `کل زمان: ${toFaNum(task.timeLogged || '۰۰:۰۰:۰۰')}`;
+
+      renderModalJalaliGrid();
+      renderModalChecklist();
+      renderModalFiles();
+      renderModalComments();
+    }
+
+    function renderModalJalaliGrid() {
+      const mIdx = Number(document.getElementById('modalCalMonth').value) || 7;
+      const monthObj = JALALI_MONTHS[mIdx];
+      const grid = document.getElementById('dueDateGrid');
+      let daysHtml = '';
+      for (let i = 1; i <= monthObj.days; i++) {
+        const dFa = toFaNum(i);
+        daysHtml += `<div class="jalali-day" onclick="setTaskDueDate('${dFa} ${monthObj.name}')">${dFa}</div>`;
+      }
+      grid.innerHTML = daysHtml;
+    }
+
+    function closeTaskModal() {
+      document.getElementById('taskModalOverlay').classList.remove('show');
+      activeModalTaskRef = null;
+      renderBoard();
+    }
+
+    function updateActiveTaskTitle(val) {
+      if (!activeModalTaskRef || !val.trim()) return;
+      activeModalTaskRef.task.title = val.trim();
+      saveState();
+      renderBoard();
+    }
+
+    function toggleDescEditor(show) {
+      if (!activeModalTaskRef) return;
+      const ed = document.getElementById('modalDescEditor');
+      const isShow = typeof show === 'boolean' ? show : ed.style.display === 'none';
+      ed.style.display = isShow ? 'flex' : 'none';
+      if (isShow) {
+        document.getElementById('modalDescTextarea').value = activeModalTaskRef.task.description || '';
+      }
+    }
+
+    function saveTaskDescription() {
+      if (!activeModalTaskRef) return;
+      activeModalTaskRef.task.description = document.getElementById('modalDescTextarea').value.trim();
+      saveState();
+      populateTaskModal();
+      renderBoard();
+    }
+
+    function setTaskColor(color) {
+      if (!activeModalTaskRef) return;
+      activeModalTaskRef.task.labelColor = color;
+      saveState();
+      renderBoard();
+    }
+
+    function setTaskDueDate(dateStr) {
+      if (!activeModalTaskRef) return;
+      activeModalTaskRef.task.dueDate = dateStr.trim();
+      saveState();
+      populateTaskModal();
+      renderBoard();
+    }
+
+    function toggleToolSubPanel(id) {
+      document.getElementById(id).classList.toggle('show');
+    }
+
+    function addChecklistItem() {
+      if (!activeModalTaskRef) return;
+      const inp = document.getElementById('newCheckItemInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      activeModalTaskRef.task.checklist.push({ text, done: false });
+      inp.value = '';
+      saveState();
+      renderModalChecklist();
+    }
+
+    function removeChecklistItem(idx) {
+      if (!activeModalTaskRef) return;
+      activeModalTaskRef.task.checklist.splice(idx, 1);
+      saveState();
+      renderModalChecklist();
+    }
+
+    function renderModalChecklist() {
+      const sec = document.getElementById('modalChecklistSection');
+      const box = document.getElementById('modalChecklistItems');
+      const items = (activeModalTaskRef && activeModalTaskRef.task.checklist) || [];
+      if (!items.length) {
+        sec.style.display = 'none';
+        return;
+      }
+      sec.style.display = 'block';
+      box.innerHTML = items.map((it, idx) => `
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:4px 0;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1;">
+            <input type="checkbox" ${it.done ? 'checked' : ''} onchange="activeModalTaskRef.task.checklist[${idx}].done=this.checked; saveState(); renderModalChecklist();">
+            <span style="${it.done ? 'text-decoration:line-through; color:var(--text-muted);' : ''}">${escapeHtml(it.text)}</span>
+          </label>
+          <button class="corner-close-btn" title="حذف مورد" onclick="removeChecklistItem(${idx})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function handleTaskFileUpload(input) {
+      if (!activeModalTaskRef || !input.files.length) return;
+      const f = input.files[0];
+      activeModalTaskRef.task.files.push({ name: f.name, size: Math.round(f.size / 1024) + ' KB' });
+      saveState();
+      renderModalFiles();
+      renderBoard();
+    }
+
+    function removeTaskFile(idx) {
+      if (!activeModalTaskRef) return;
+      activeModalTaskRef.task.files.splice(idx, 1);
+      saveState();
+      renderModalFiles();
+      renderBoard();
+    }
+
+    function renderModalFiles() {
+      const box = document.getElementById('modalFilesList');
+      const files = (activeModalTaskRef && activeModalTaskRef.task.files) || [];
+      box.innerHTML = files.map((f, idx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-body); padding:8px 12px; border-radius:var(--radius-md); font-size:12.5px;">
+          <span><i class="fa-regular fa-file"></i> ${escapeHtml(f.name)}</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="color:var(--text-muted);">${f.size}</span>
+            <button class="corner-close-btn" title="حذف فایل" onclick="removeTaskFile(${idx})">×</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function submitTaskComment() {
+      if (!activeModalTaskRef) return;
+      const inp = document.getElementById('modalCommentInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      activeModalTaskRef.task.comments.unshift({
+        author: state.user.name,
+        text,
+        date: 'اکنون'
+      });
+      inp.value = '';
+      saveState();
+      renderModalComments();
+      renderBoard();
+    }
+
+    function removeTaskComment(idx) {
+      if (!activeModalTaskRef) return;
+      activeModalTaskRef.task.comments.splice(idx, 1);
+      saveState();
+      renderModalComments();
+      renderBoard();
+    }
+
+    function renderModalComments() {
+      const box = document.getElementById('modalCommentsList');
+      const comments = (activeModalTaskRef && activeModalTaskRef.task.comments) || [];
+      box.innerHTML = comments.map((c, idx) => `
+        <div style="background:var(--bg-body); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:10px 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--dark-green); font-weight:700; margin-bottom:4px;">
+            <span>${escapeHtml(c.author)}</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="color:var(--text-muted); font-weight:400;">${escapeHtml(c.date)}</span>
+              <button class="corner-close-btn" title="حذف دیدگاه" onclick="removeTaskComment(${idx})">×</button>
+            </div>
+          </div>
+          <div>${escapeHtml(c.text)}</div>
+        </div>
+      `).join('');
+    }
+
+    function saveModalTimeLog() {
+      if (!activeModalTaskRef) return;
+      const val = document.getElementById('modalTimeLogInput').value.trim();
+      if (!val) return;
+      activeModalTaskRef.task.timeLogged = val;
+      document.getElementById('modalTimeLogInput').value = '';
+      saveState();
+      populateTaskModal();
+    }
+
+    function cycleTaskStatus() {
+      if (!activeModalTaskRef) return;
+      const order = ['todo', 'doing', 'done'];
+      const nextKey = order[(order.indexOf(activeModalTaskRef.secKey) + 1) % 3];
+      const { list, task, secKey } = activeModalTaskRef;
+      list.sections[secKey] = list.sections[secKey].filter(t => t.id !== task.id);
+      list.sections[nextKey].push(task);
+      activeModalTaskRef.secKey = nextKey;
+      saveState();
+      populateTaskModal();
+      renderBoard();
+    }
+
+    function archiveCurrentTask() {
+      if (!activeModalTaskRef) return;
+      const { list, task, secKey } = activeModalTaskRef;
+      list.sections[secKey] = list.sections[secKey].filter(t => t.id !== task.id);
+      saveState();
+      closeTaskModal();
+    }
+
+    function openAiChatFromModal() {
+      closeTaskModal();
+      toggleAiChatWidget(true);
+      document.getElementById('aiWidgetInput').focus();
+    }
+
+    // ================= ۵. ماژول گفتگوها (با حذف سریع × و راست‌کلیک) =================
+    function renderChatSidebarList() {
+      const container = document.getElementById('chatChannelsList');
+      container.innerHTML = state.chats.map(c => `
+        <div class="sub-nav-item ${c.id === state.activeChatId ? 'active-sub' : ''}"
+             onclick="openChatRoom('${c.id}')"
+             oncontextmenu="openChatContextMenu(event, '${c.id}')">
+          <span style="flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">• ${escapeHtml(c.title)}</span>
+          <button class="chat-del-x" title="حذف گفتگو" onclick="deleteChatChannel(event, '${c.id}')">×</button>
+        </div>
+      `).join('');
+    }
+
+    function deleteChatChannel(e, chatId) {
+      if (e) e.stopPropagation();
+      state.chats = state.chats.filter(c => c.id !== chatId);
+      if (state.activeChatId === chatId) {
+        state.activeChatId = state.chats.length ? state.chats[0].id : null;
+      }
+      saveState();
+      renderChatSidebarList();
+      if (document.getElementById('chatModuleView').classList.contains('active-view')) {
+        renderActiveChatRoom();
+      }
+    }
+
+    function deleteActiveChatRoom() {
+      if (!state.activeChatId) return;
+      deleteChatChannel(null, state.activeChatId);
+    }
+
+    function renameChatChannel(chatId) {
+      const chat = state.chats.find(c => c.id === chatId);
+      if (!chat) return;
+      const newName = prompt('عنوان جدید گفتگو:', chat.title);
+      if (newName && newName.trim()) {
+        chat.title = newName.trim();
+        saveState();
+        renderChatSidebarList();
+        renderActiveChatRoom();
+      }
+    }
+
+    function openNewChatModal(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('newChatTitleInput').value = '';
+      document.getElementById('newChatMemberSearch').value = '';
+      renderChatModalMembers('');
+      document.getElementById('newChatModalOverlay').classList.add('show');
+      document.getElementById('newChatTitleInput').focus();
+    }
+
+    function closeNewChatModal() {
+      document.getElementById('newChatModalOverlay').classList.remove('show');
+    }
+
+    function renderChatModalMembers(query) {
+      const q = (query || '').trim().toLowerCase();
+      const box = document.getElementById('newChatMembersChecklist');
+      const filtered = state.allMembers.filter(m => m.toLowerCase().includes(q));
+      box.innerHTML = filtered.map(m => `
+        <label style="display:flex; align-items:center; gap:8px; padding:4px 0; cursor:pointer;">
+          <input type="checkbox" class="new-chat-member-chk" value="${escapeHtml(m)}" checked>
+          <span>${escapeHtml(m)}</span>
+        </label>
+      `).join('');
+    }
+
+    function filterChatModalMembers(val) {
+      renderChatModalMembers(val);
+    }
+
+    function createNewChatSubmit() {
+      const titleInput = document.getElementById('newChatTitleInput').value.trim();
+      state.chatAutoCounter = (state.chatAutoCounter || 0) + 1;
+      const finalTitle = titleInput || `گفتگوی ${toFaNum(state.chatAutoCounter)}`;
+
+      const selectedMembers = Array.from(document.querySelectorAll('.new-chat-member-chk:checked')).map(el => el.value);
+      if (!selectedMembers.length) selectedMembers.push(state.user.name);
+
+      const newChat = {
+        id: 'chat-' + Date.now(),
+        title: finalTitle,
+        members: selectedMembers,
+        files: [],
+        messages: []
+      };
+
+      state.chats.push(newChat);
+      state.activeChatId = newChat.id;
+      saveState();
+      closeNewChatModal();
+      renderChatSidebarList();
+      openChatRoom(newChat.id);
+    }
+
+    function openChatRoom(chatId) {
+      state.activeChatId = chatId;
+      saveState();
+      renderChatSidebarList();
+      switchMainMenu('chats');
+      renderActiveChatRoom();
+    }
+
+    function renderActiveChatRoom() {
+      const delBtn = document.getElementById('deleteActiveChatHeaderBtn');
+      if (!state.chats.length) {
+        delBtn.style.display = 'none';
+        document.getElementById('activeChatRoomTitle').textContent = 'هیچ گفتگویی فعال نیست';
+        document.getElementById('chatMembersCount').textContent = '';
+        document.getElementById('chatRoomMembersList').innerHTML = '';
+        document.getElementById('chatRoomFilesList').innerHTML = '';
+        document.getElementById('chatMessagesContainer').innerHTML = `
+          <div class="chat-empty-placeholder">
+            <i class="fa-regular fa-comments" style="font-size:36px; color:var(--primary-green); margin-bottom:10px; display:block;"></i>
+            <div>برای شروع، از منوی سمت راست روی دکمه <b>+</b> کنار «گفتگوها» کلیک کنید.</div>
+          </div>
+        `;
+        return;
+      }
+
+      delBtn.style.display = 'inline-flex';
+      const chat = state.chats.find(c => c.id === state.activeChatId) || state.chats[0];
+      state.activeChatId = chat.id;
+
+      document.getElementById('activeChatRoomTitle').textContent = chat.title;
+      document.getElementById('chatMembersCount').textContent = `${toFaNum(chat.members.length)} نفر`;
+
+      document.getElementById('chatRoomMembersList').innerHTML = chat.members.map((m, idx) => `
+        <div class="chat-member-row">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="avatar-xs">${m[0]}</div>
+            <span>${escapeHtml(m)}</span>
+          </div>
+          ${chat.members.length > 1 ? `<button class="corner-close-btn" title="حذف عضو" onclick="removeMemberFromActiveChat(${idx})">×</button>` : ''}
+        </div>
+      `).join('');
+
+      document.getElementById('chatRoomFilesList').innerHTML = chat.files.length
+        ? chat.files.map((f, idx) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0;">
+              <span><i class="fa-regular fa-file"></i> ${escapeHtml(f)}</span>
+              <button class="corner-close-btn" onclick="chatRemoveFile(${idx})">×</button>
+            </div>`).join('')
+        : 'فایلی در این گفتگو ارسال نشده است.';
+
+      const msgBox = document.getElementById('chatMessagesContainer');
+      if (!chat.messages.length) {
+        msgBox.innerHTML = `<div class="chat-empty-placeholder">هنوز پیامی در «${escapeHtml(chat.title)}» ارسال نشده است.</div>`;
+      } else {
+        msgBox.innerHTML = chat.messages.map((m, idx) => `
+          <div class="chat-bubble">
+            <div class="chat-bubble-meta">
+              <span>${escapeHtml(m.sender)}</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="color:var(--text-muted); font-weight:400;">${escapeHtml(m.time)}</span>
+                <button class="corner-close-btn" title="حذف پیام" onclick="deleteChatMessage(${idx})">×</button>
+              </div>
+            </div>
+            <div>${escapeHtml(m.text)}</div>
+          </div>
+        `).join('');
+        msgBox.scrollTop = msgBox.scrollHeight;
+      }
+    }
+
+    function addMemberToActiveChat() {
+      if (!state.chats.length) return;
+      const inp = document.getElementById('addChatMemberInput');
+      const name = inp.value.trim();
+      if (!name) return;
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      if (chat && !chat.members.includes(name)) {
+        chat.members.push(name);
+      }
+      inp.value = '';
+      saveState();
+      renderActiveChatRoom();
+    }
+
+    function removeMemberFromActiveChat(idx) {
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      if (!chat) return;
+      chat.members.splice(idx, 1);
+      saveState();
+      renderActiveChatRoom();
+    }
+
+    function chatRemoveFile(idx) {
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      if (!chat) return;
+      chat.files.splice(idx, 1);
+      saveState();
+      renderActiveChatRoom();
+    }
+
+    function deleteChatMessage(idx) {
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      if (!chat) return;
+      chat.messages.splice(idx, 1);
+      saveState();
+      renderActiveChatRoom();
+    }
+
+    function sendChatRoomMessage() {
+      if (!state.chats.length) {
+        openNewChatModal();
+        return;
+      }
+      const chat = state.chats.find(c => c.id === state.activeChatId) || state.chats[0];
+      const textarea = document.getElementById('chatMessageTextarea');
+      const text = textarea.value.trim();
+      if (!text) return;
+
+      chat.messages.push({
+        sender: state.user.name,
+        text,
+        time: 'اکنون'
+      });
+      textarea.value = '';
+      saveState();
+      renderActiveChatRoom();
+    }
+
+    function insertMentionInChat() {
+      const ta = document.getElementById('chatMessageTextarea');
+      ta.value += ' @Aylin ';
+      ta.focus();
+    }
+
+    function handleChatFileUpload(input) {
+      if (!input.files.length || !state.chats.length) return;
+      const chat = state.chats.find(c => c.id === state.activeChatId) || state.chats[0];
+      const fileName = input.files[0].name;
+      chat.files.push(fileName);
+      chat.messages.push({
+        sender: state.user.name,
+        text: `📎 فایل پیوست شد: ${fileName}`,
+        time: 'اکنون'
+      });
+      saveState();
+      renderActiveChatRoom();
+    }
+
+    // ================= ۶. صفحه زمان‌های کاری =================
+    function getAllTasksInActiveSheet() {
+      const sheet = getActiveSheet();
+      const tasks = [];
+      sheet.lists.forEach(l => {
+        ['todo', 'doing', 'done'].forEach(k => {
+          (l.sections[k] || []).forEach(t => tasks.push(t));
+        });
+      });
+      return tasks;
+    }
+
+    function parseDurationToSeconds(str) {
+      const clean = String(str || '00:00:00').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+      const parts = clean.split(':').map(Number);
+      if (parts.length === 3) return (parts[0] * 3600) + (parts[1] * 60) + (parts[2] || 0);
+      if (parts.length === 2) return (parts[0] * 3600) + (parts[1] * 60);
+      return (Number(clean) || 1) * 3600;
+    }
+
+    function formatSecondsToHHMMSS(totalSec) {
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return toFaNum(`${h}:${m}:${s}`);
+    }
+
+    function renderWorkTimesView() {
+      const taskSelect = document.getElementById('wtTaskSelect');
+      const allTasks = getAllTasksInActiveSheet();
+
+      taskSelect.innerHTML = `<option value="">انتخاب کار (تسک)...</option>` +
+        allTasks.map(t => `<option value="${escapeHtml(t.title)}">${escapeHtml(t.title)}</option>`).join('');
+
+      let totalSeconds = 0;
+      state.workTimes.forEach(w => {
+        totalSeconds += parseDurationToSeconds(w.duration);
+      });
+      document.getElementById('wtTotalBadge').textContent = `زمان: ${formatSecondsToHHMMSS(totalSeconds)}`;
+
+      const listEl = document.getElementById('wtRecordsList');
+      if (!state.workTimes.length) {
+        listEl.innerHTML = `<div style="padding:28px; text-align:center; color:var(--text-muted);">هنوز زمان کاری ثبت نشده است. از نوار بالا زمان جدید اضافه کنید.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.workTimes.map((item, idx) => `
+        <div class="wt-row">
+          <span style="font-weight:700;">${escapeHtml(item.taskTitle)}</span>
+          <span style="color:var(--text-muted);">${escapeHtml(item.description)}</span>
+          <span>${escapeHtml(item.user)}</span>
+          <span style="color:var(--dark-green); font-weight:700;">${toFaNum(item.duration)}</span>
+          <button class="corner-close-btn" title="حذف رکورد" onclick="removeWorkTime(${idx})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function addWorkTimeRecord() {
+      const timeVal = document.getElementById('wtTimeInput').value.trim() || '01:00:00';
+      const descVal = document.getElementById('wtDescSelect').value;
+      const taskVal = document.getElementById('wtTaskSelect').value || 'کار عمومی پروژه';
+
+      state.workTimes.unshift({
+        taskTitle: taskVal,
+        description: descVal,
+        user: state.user.name,
+        duration: timeVal
+      });
+
+      document.getElementById('wtTimeInput').value = '';
+      saveState();
+      renderWorkTimesView();
+    }
+
+    function removeWorkTime(idx) {
+      state.workTimes.splice(idx, 1);
+      saveState();
+      renderWorkTimesView();
+    }
+
+    function exportWorkTimes() {
+      alert('فایل گزارش زمان‌های کاری آماده دریافت شد.');
+    }
+
+    // ================= ۷. تنظیمات سیستم =================
+    function openSettingsTab(tabKey) {
+      document.getElementById('profileDropdown').classList.remove('show');
+      switchMainMenu('settings');
+      switchSettingsMainTab(tabKey);
+    }
+
+    function switchSettingsMainTab(tabKey) {
+      document.querySelectorAll('.settings-main-tab').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-tab') === tabKey);
+      });
+
+      document.getElementById('settingsTabProject').style.display = tabKey === 'project' ? 'block' : 'none';
+      document.getElementById('settingsTabTeams').style.display = tabKey === 'teams' ? 'block' : 'none';
+      document.getElementById('settingsTabIntegrations').style.display = tabKey === 'integrations' ? 'block' : 'none';
+
+      if (tabKey === 'project') {
+        const firstSub = document.querySelector('#projectSubTabs .settings-sub-tab');
+        switchProjectSubTab('overview', firstSub);
+      } else if (tabKey === 'teams') {
+        renderTeamsSettings();
+      }
+    }
+
+    function switchProjectSubTab(subKey, tabEl) {
+      document.querySelectorAll('#projectSubTabs .settings-sub-tab').forEach(el => el.classList.remove('active'));
+      if (tabEl) tabEl.classList.add('active');
+
+      const box = document.getElementById('projectSubTabContent');
+      const activeProj = getActiveProject();
+      if (subKey === 'overview') {
+        box.innerHTML = `
+          <div style="max-width:480px; display:flex; flex-direction:column; gap:16px;">
+            <div>
+              <label style="display:block; margin-bottom:6px; font-weight:700;">عنوان پروژه</label>
+              <input type="text" id="setProjTitleInput" class="input-field" value="${escapeHtml(activeProj.title)}">
+            </div>
+            <div>
+              <label style="display:block; margin-bottom:6px; font-weight:700;">سازمان</label>
+              <input type="text" id="setOrgNameInput" class="input-field" value="${escapeHtml(activeProj.org || 'سازمان فناوری ادیسه')}">
+            </div>
+            <div>
+              <button class="btn-green" onclick="saveProjectOverviewSettings()">
+                <i class="fa-solid fa-floppy-disk"></i> ذخیره تغییرات
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        const titles = {
+          sections: 'مدیریت بخش‌های پیش‌فرض (برای انجام، در حال انجام، انجام شده)',
+          colors: 'مدیریت برچسب‌های رنگی سبز و طلایی پروژه',
+          features: 'فعال‌سازی و مدیریت ماژول‌های زمان کاری و گفتگوها',
+          billing: 'وضعیت اشتراک سازمانی: فعال (پلن حرفه‌ای)',
+          advanced: 'تنظیمات پیشرفته، خروجی کامل JSON و انتقال پروژه'
+        };
+        box.innerHTML = `<div style="padding:16px; background:var(--bg-body); border-radius:var(--radius-md); border:1px solid var(--border-color); font-weight:700;">${titles[subKey]}</div>`;
+      }
+    }
+
+    function saveProjectOverviewSettings() {
+      const pTitle = document.getElementById('setProjTitleInput').value.trim();
+      const oName = document.getElementById('setOrgNameInput').value.trim();
+      const activeProj = getActiveProject();
+      if (pTitle) activeProj.title = pTitle;
+      if (oName) activeProj.org = oName;
+      saveState();
+      renderUserProfileHeader();
+      alert('تنظیمات نمای کلی پروژه با موفقیت ذخیره شد.');
+    }
+
+    function renderTeamsSettings() {
+      const listContainer = document.getElementById('teamsListContainer');
+      const activeTeam = state.teams.find(t => t.id === state.selectedTeamId) || state.teams[0];
+      state.selectedTeamId = activeTeam.id;
+
+      listContainer.innerHTML = state.teams.map(team => `
+        <div class="team-list-item ${team.id === state.selectedTeamId ? 'active' : ''}" onclick="selectTeamItem('${team.id}')">
+          <span><i class="fa-solid fa-shield-halved" style="margin-left:6px; color:var(--gold-accent);"></i> ${escapeHtml(team.title)}</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-size:12px; color:var(--text-muted);">${toFaNum(team.members.length)} نفر</span>
+            ${state.teams.length > 1 ? `<button class="corner-close-btn" title="حذف تیم" onclick="deleteTeamItem(event, '${team.id}')">×</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('selectedTeamHeader').textContent = `افراد تیم: ${activeTeam.title}`;
+      const memBox = document.getElementById('teamMembersContainer');
+      memBox.innerHTML = activeTeam.members.map((m, idx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); margin-bottom:6px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="avatar-xs">${m[0]}</div>
+            <span>${escapeHtml(m)}</span>
+          </div>
+          <button class="corner-close-btn" title="حذف عضو" onclick="removeMemberFromTeam(${idx})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function selectTeamItem(teamId) {
+      state.selectedTeamId = teamId;
+      renderTeamsSettings();
+    }
+
+    function deleteTeamItem(e, teamId) {
+      if (e) e.stopPropagation();
+      if (state.teams.length <= 1) return;
+      state.teams = state.teams.filter(t => t.id !== teamId);
+      if (state.selectedTeamId === teamId) state.selectedTeamId = state.teams[0].id;
+      saveState();
+      renderTeamsSettings();
+    }
+
+    function addNewTeam() {
+      const inp = document.getElementById('newTeamTitleInput');
+      const title = inp.value.trim();
+      if (!title) return inp.focus();
+
+      const newTeam = {
+        id: 'team-' + Date.now(),
+        title,
+        members: [state.user.name]
+      };
+      state.teams.push(newTeam);
+      state.selectedTeamId = newTeam.id;
+      inp.value = '';
+      saveState();
+      renderTeamsSettings();
+    }
+
+    function addMemberToSelectedTeam() {
+      const inp = document.getElementById('newTeamMemberInput');
+      const name = inp.value.trim();
+      if (!name) return inp.focus();
+
+      const team = state.teams.find(t => t.id === state.selectedTeamId);
+      if (team && !team.members.includes(name)) {
+        team.members.push(name);
+      }
+      if (!state.allMembers.includes(name)) {
+        state.allMembers.push(name);
+      }
+      inp.value = '';
+      saveState();
+      renderTeamsSettings();
+    }
+
+    function removeMemberFromTeam(idx) {
+      const team = state.teams.find(t => t.id === state.selectedTeamId);
+      if (!team) return;
+      team.members.splice(idx, 1);
+      saveState();
+      renderTeamsSettings();
+    }
+
+    function toggleConnectBtn(btn) {
+      if (btn.classList.contains('btn-green')) {
+        btn.className = 'btn-gold';
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> متصل شد';
+      } else {
+        btn.className = 'btn-green';
+        btn.textContent = 'اتصال';
+      }
+    }
+
+    // ================= ۸. جابجایی بین صفحات اصلی سایدبار =================
+    function switchMainMenu(menuKey) {
+      document.querySelectorAll('.sidebar .nav-item').forEach(el => el.classList.remove('active'));
+      const navMap = {
+        tasks: 'nav-tasks',
+        timesheet: 'nav-timesheet',
+        chats: 'nav-chats',
+        settings: 'nav-settings'
+      };
+      const navEl = document.getElementById(navMap[menuKey]);
+      if (navEl) navEl.classList.add('active');
+
+      document.getElementById('kanbanBoardView').style.display = menuKey === 'tasks' ? 'flex' : 'none';
+      document.getElementById('workTimesView').classList.toggle('active-view', menuKey === 'timesheet');
+      document.getElementById('chatModuleView').classList.toggle('active-view', menuKey === 'chats');
+      document.getElementById('settingsModuleView').classList.toggle('active-view', menuKey === 'settings');
+
+      if (menuKey === 'timesheet') renderWorkTimesView();
+      if (menuKey === 'chats') renderActiveChatRoom();
+    }
+
+    // ================= ۹. چت‌بات هوش مصنوعی شناور و قابل جابجایی (Draggable) =================
+    function toggleAiChatWidget(forceState) {
+      const w = document.getElementById('aiChatWidget');
+      if (typeof forceState === 'boolean') {
+        w.classList.toggle('show', forceState);
+      } else {
+        w.classList.toggle('show');
+      }
+      if (w.classList.contains('show')) {
+        positionWidgetNearFab();
+      }
+    }
+
+    function positionWidgetNearFab() {
+      const fab = document.getElementById('aiFabBtn');
+      const widget = document.getElementById('aiChatWidget');
+      const rect = fab.getBoundingClientRect();
+      const wWidth = 345;
+      const wHeight = 430;
+
+      let left = rect.left;
+      if (left + wWidth > window.innerWidth - 12) {
+        left = window.innerWidth - wWidth - 12;
+      }
+      if (left < 12) left = 12;
+
+      let top = rect.top - wHeight - 12;
+      if (top < 12) {
+        top = rect.bottom + 12;
+      }
+      if (top + wHeight > window.innerHeight - 12) {
+        top = Math.max(12, window.innerHeight - wHeight - 12);
+      }
+
+      widget.style.left = left + 'px';
+      widget.style.top = top + 'px';
+      widget.style.bottom = 'auto';
+      widget.style.right = 'auto';
+    }
+
+    function setupDraggableAiChat() {
+      const fab = document.getElementById('aiFabBtn');
+      const widget = document.getElementById('aiChatWidget');
+      const header = document.getElementById('aiWidgetHeader');
+
+      if (state.aiFabPos && typeof state.aiFabPos.left === 'number' && typeof state.aiFabPos.top === 'number') {
+        const clampedL = Math.max(10, Math.min(window.innerWidth - 66, state.aiFabPos.left));
+        const clampedT = Math.max(10, Math.min(window.innerHeight - 66, state.aiFabPos.top));
+        fab.style.left = clampedL + 'px';
+        fab.style.top = clampedT + 'px';
+        fab.style.bottom = 'auto';
+        fab.style.right = 'auto';
+      }
+
+      let fabDragging = false;
+      let fabMoved = false;
+      let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      function onFabDown(clientX, clientY) {
+        fabDragging = true;
+        fabMoved = false;
+        const rect = fab.getBoundingClientRect();
+        startX = clientX;
+        startY = clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+      }
+
+      function onFabMove(clientX, clientY) {
+        if (!fabDragging) return;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+          fabMoved = true;
+        }
+        if (fabMoved) {
+          const newLeft = Math.max(8, Math.min(window.innerWidth - fab.offsetWidth - 8, origLeft + dx));
+          const newTop = Math.max(8, Math.min(window.innerHeight - fab.offsetHeight - 8, origTop + dy));
+          fab.style.left = newLeft + 'px';
+          fab.style.top = newTop + 'px';
+          fab.style.bottom = 'auto';
+          fab.style.right = 'auto';
+        }
+      }
+
+      function onFabUp() {
+        if (!fabDragging) return;
+        fabDragging = false;
+        if (fabMoved) {
+          const rect = fab.getBoundingClientRect();
+          state.aiFabPos = { left: rect.left, top: rect.top };
+          saveState();
+        } else {
+          toggleAiChatWidget();
+        }
+      }
+
+      fab.addEventListener('mousedown', e => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        onFabDown(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', e => onFabMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onFabUp);
+
+      fab.addEventListener('touchstart', e => {
+        const t = e.touches[0];
+        onFabDown(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (!fabDragging) return;
+        const t = e.touches[0];
+        onFabMove(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', onFabUp);
+
+      let winDragging = false;
+      let wStartX = 0, wStartY = 0, wOrigLeft = 0, wOrigTop = 0;
+
+      function onWinDown(clientX, clientY) {
+        winDragging = true;
+        const rect = widget.getBoundingClientRect();
+        wStartX = clientX;
+        wStartY = clientY;
+        wOrigLeft = rect.left;
+        wOrigTop = rect.top;
+      }
+
+      function onWinMove(clientX, clientY) {
+        if (!winDragging) return;
+        const dx = clientX - wStartX;
+        const dy = clientY - wStartY;
+        const newLeft = Math.max(8, Math.min(window.innerWidth - widget.offsetWidth - 8, wOrigLeft + dx));
+        const newTop = Math.max(8, Math.min(window.innerHeight - widget.offsetHeight - 8, wOrigTop + dy));
+        widget.style.left = newLeft + 'px';
+        widget.style.top = newTop + 'px';
+        widget.style.bottom = 'auto';
+        widget.style.right = 'auto';
+      }
+
+      header.addEventListener('mousedown', e => {
+        if (e.target.closest('button')) return;
+        e.preventDefault();
+        onWinDown(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', e => onWinMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', () => { winDragging = false; });
+
+      header.addEventListener('touchstart', e => {
+        if (e.target.closest('button')) return;
+        const t = e.touches[0];
+        onWinDown(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (!winDragging) return;
+        const t = e.touches[0];
+        onWinMove(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', () => { winDragging = false; });
+    }
+
+    function sendAiWidgetMessage() {
+      const inp = document.getElementById('aiWidgetInput');
+      const text = inp.value.trim();
+      if (!text) return;
+
+      const box = document.getElementById('aiWidgetMessages');
+      box.innerHTML += `<div class="ai-msg user">${escapeHtml(text)}</div>`;
+      inp.value = '';
+
+      setTimeout(() => {
+        box.innerHTML += `<div class="ai-msg bot">درخواست شما در هسته هوش مصنوعی <b>Odysseus Core</b> ثبت شد و آماده پردازش است.</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 450);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // ================= ۱۰. منوی راست‌کلیک اختصاصی (Context Menu) =================
+    function showContextMenu(e, items) {
+      e.preventDefault();
+      e.stopPropagation();
+      const menu = document.getElementById('customContextMenu');
+      menu.innerHTML = items.map((item, idx) => `
+        <div class="context-menu-item ${item.danger ? 'danger' : ''}" id="ctx-item-${idx}">
+          <i class="${item.icon}"></i>
+          <span>${item.label}</span>
+        </div>
+      `).join('');
+
+      menu.classList.add('show');
+
+      const menuW = 195;
+      const menuH = items.length * 38 + 12;
+      let posX = e.clientX;
+      let posY = e.clientY;
+      if (posX + menuW > window.innerWidth) posX = window.innerWidth - menuW - 8;
+      if (posY + menuH > window.innerHeight) posY = window.innerHeight - menuH - 8;
+
+      menu.style.left = Math.max(8, posX) + 'px';
+      menu.style.top = Math.max(8, posY) + 'px';
+
+      items.forEach((item, idx) => {
+        document.getElementById(`ctx-item-${idx}`).onclick = () => {
+          closeContextMenu();
+          item.action();
+        };
+      });
+    }
+
+    function closeContextMenu() {
+      document.getElementById('customContextMenu').classList.remove('show');
+    }
+
+    function openChatContextMenu(e, chatId) {
+      showContextMenu(e, [
+        { label: 'باز کردن گفتگو', icon: 'fa-regular fa-comments', action: () => openChatRoom(chatId) },
+        { label: 'تغییر نام گفتگو', icon: 'fa-solid fa-pen', action: () => renameChatChannel(chatId) },
+        { label: 'حذف گفتگو', icon: 'fa-solid fa-trash-can', danger: true, action: () => deleteChatChannel(null, chatId) }
+      ]);
+    }
+
+    function openSheetContextMenu(e, sheetId) {
+      const items = [
+        { label: 'تغییر نام صفحه', icon: 'fa-solid fa-pen', action: () => renameSheetById(sheetId) },
+        { label: 'ایجاد صفحه جدید', icon: 'fa-solid fa-plus', action: () => toggleNewSheetPopover(e) }
+      ];
+      if (state.sheets.length > 1) {
+        items.push({ label: 'حذف صفحه', icon: 'fa-solid fa-trash-can', danger: true, action: () => deleteSheetById(null, sheetId) });
+      }
+      showContextMenu(e, items);
+    }
+
+    function openListContextMenu(e, listId) {
+      showContextMenu(e, [
+        { label: 'افزودن تسک در «برای انجام»', icon: 'fa-solid fa-plus', action: () => openInlineTaskForm(listId, 'todo') },
+        { label: 'تغییر نام لیست', icon: 'fa-solid fa-pen', action: () => renameListColumn(listId) },
+        { label: 'حذف لیست', icon: 'fa-solid fa-trash-can', danger: true, action: () => deleteListColumn(listId) }
+      ]);
+    }
+
+    function openTaskContextMenu(e, listId, secKey, taskId) {
+      showContextMenu(e, [
+        { label: 'باز کردن جزئیات تسک', icon: 'fa-solid fa-up-right-from-square', action: () => openTaskModal(listId, secKey, taskId) },
+        { label: 'انتقال به: برای انجام', icon: 'fa-regular fa-circle', action: () => moveTaskSectionDirect(listId, secKey, 'todo', taskId) },
+        { label: 'انتقال به: در حال انجام', icon: 'fa-solid fa-spinner', action: () => moveTaskSectionDirect(listId, secKey, 'doing', taskId) },
+        { label: 'انتقال به: انجام شده', icon: 'fa-solid fa-circle-check', action: () => moveTaskSectionDirect(listId, secKey, 'done', taskId) },
+        { label: 'حذف تسک', icon: 'fa-solid fa-trash-can', danger: true, action: () => deleteTaskDirect(null, listId, secKey, taskId) }
+      ]);
+    }
+
+    // بستن پنل‌های کشویی و منوی راست‌کلیک هنگام کلیک بیرون
+    document.addEventListener('click', (e) => {
+      closeContextMenu();
+      if (!e.target.closest('#searchWrapper')) {
+        document.getElementById('advancedSearchPanel').classList.remove('show');
+        document.getElementById('searchJalaliPopover').classList.remove('show');
+      }
+      if (!e.target.closest('#profileWrap')) {
+        document.getElementById('profileDropdown').classList.remove('show');
+      }
+      if (!e.target.closest('#newSheetPopover') && !e.target.closest('.tab-action-btn')) {
+        closeAllPopovers();
+      }
+    });
+
+    function initApp() {
+      applyTheme();
+      renderUserProfileHeader();
+      initSearchJalaliSelects();
+      renderTabs();
+      renderBoard();
+      renderChatSidebarList();
+      setupDraggableAiChat();
+      switchMainMenu('tasks');
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
