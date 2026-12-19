@@ -116,5 +116,34 @@
     "calendarPersian": "Jalali (Persian)",
     "calendarGregorian": "Gregorian",
     "saved": "Preferences saved"
+  },
+  "organizations": {
+    "tabStructure": "Structure & Teams",
+    "tabOrgBoard": "Organization Board",
+    "standaloneTeams": "Standalone Teams",
+    "standaloneTeamsHint": "Teams placed directly under the organization without requiring a department",
+    "noStandaloneTeams": "No standalone teams have been created yet.",
+    "createStandaloneTeam": "Create Team",
+    "standaloneBadge": "Standalone Team",
+    "noDepartmentsHint": "Departments are optional — you can create teams directly or work right on the Organization Kanban Board.",
+    "departmentOptional": "Department (optional)",
+    "noDepartmentOption": "No department (standalone organization team)",
+    "teamMembers": "Team Members",
+    "teamMembersHint": "Choose one or more members for this team",
+    "manageTeamMembers": "Manage Members",
+    "teamMembersUpdated": "Team members updated",
+    "membersCount": "{count} members",
+    "noTeamMembers": "No members assigned to this team yet.",
+    "selectAllMembers": "Select all",
+    "clearMemberSelection": "Clear selection",
+    "searchMembersPlaceholder": "Search member name or email…",
+    "saveAndAddAnother": "Save & Add Another",
+    "addedCountBadge": "{count} added",
+    "orgBoardTitle": "Organization Kanban Board",
+    "orgBoardHint": "Manage organization tasks directly on a Kanban board without needing departments or teams."
+  },
+  "kanban": {
+    "scopeOrgOnly": "Organization-level tasks",
+    "scopeAllOrg": "All organization tasks"
   }
 }

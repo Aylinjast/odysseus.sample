@@ -1,9 +1,12 @@
 """Relational SQLAlchemy ORM models for Odysseus (PostgreSQL/Neon & SQLite compatible).
 
-Table hierarchy:
+Table hierarchy (flexible — departments and teams are optional):
   users
   organizations -> memberships (user <-> org + role)
-                -> departments -> teams -> board_columns
+                -> departments (0..N) -> teams (0..N)
+                -> teams (0..N, department_id nullable for standalone org teams)
+                   -> team_members (M:N user <-> team)
+                   -> board_columns (team board OR org-level board when team_id is NULL)
   projects (workspace_id = "personal" or org.id; optional department_id, team_id)
   tasks (workspace_id = "personal" or org.id; optional project_id, department_id, team_id, column_id, assignee_id)
         -> comments
@@ -52,6 +55,9 @@ class User(Base):
     memberships: Mapped[list["Membership"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
+    team_memberships: Mapped[list["TeamMember"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
 
 
 class Organization(Base):
@@ -69,6 +75,12 @@ class Organization(Base):
         back_populates="organization", cascade="all, delete-orphan"
     )
     departments: Mapped[list["Department"]] = relationship(
+        back_populates="organization", cascade="all, delete-orphan"
+    )
+    teams: Mapped[list["Team"]] = relationship(
+        back_populates="organization", cascade="all, delete-orphan"
+    )
+    columns: Mapped[list["BoardColumn"]] = relationship(
         back_populates="organization", cascade="all, delete-orphan"
     )
 
@@ -113,29 +125,54 @@ class Team(Base):
     organization_id: Mapped[str] = mapped_column(
         String(40), ForeignKey("organizations.id", ondelete="CASCADE"), index=True, nullable=False
     )
-    department_id: Mapped[str] = mapped_column(
-        String(40), ForeignKey("departments.id", ondelete="CASCADE"), index=True, nullable=False
+    # Nullable so a team can exist directly under an organization without requiring a department.
+    department_id: Mapped[str | None] = mapped_column(
+        String(40), ForeignKey("departments.id", ondelete="CASCADE"), index=True, nullable=True
     )
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     description: Mapped[str] = mapped_column(Text, default="", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
 
-    department: Mapped["Department"] = relationship(back_populates="teams")
+    organization: Mapped["Organization"] = relationship(back_populates="teams")
+    department: Mapped["Department | None"] = relationship(back_populates="teams")
+    members: Mapped[list["TeamMember"]] = relationship(back_populates="team", cascade="all, delete-orphan")
     columns: Mapped[list["BoardColumn"]] = relationship(back_populates="team", cascade="all, delete-orphan")
+
+
+class TeamMember(Base):
+    __tablename__ = "team_members"
+    __table_args__ = (UniqueConstraint("team_id", "user_id", name="uq_team_member_team_user"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    team_id: Mapped[str] = mapped_column(
+        String(40), ForeignKey("teams.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    user_id: Mapped[str] = mapped_column(
+        String(40), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    joined_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+    team: Mapped["Team"] = relationship(back_populates="members")
+    user: Mapped["User"] = relationship(back_populates="team_memberships")
 
 
 class BoardColumn(Base):
     __tablename__ = "board_columns"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    team_id: Mapped[str] = mapped_column(
-        String(40), ForeignKey("teams.id", ondelete="CASCADE"), index=True, nullable=False
+    organization_id: Mapped[str | None] = mapped_column(
+        String(40), ForeignKey("organizations.id", ondelete="CASCADE"), index=True, nullable=True
+    )
+    # Nullable so an organization can have its own Kanban board even with 0 departments and 0 teams.
+    team_id: Mapped[str | None] = mapped_column(
+        String(40), ForeignKey("teams.id", ondelete="CASCADE"), index=True, nullable=True
     )
     key: Mapped[str | None] = mapped_column(String(32), nullable=True)
     title: Mapped[str] = mapped_column(String(120), nullable=False)
     order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
-    team: Mapped["Team"] = relationship(back_populates="columns")
+    organization: Mapped["Organization | None"] = relationship(back_populates="columns")
+    team: Mapped["Team | None"] = relationship(back_populates="columns")
 
 
 class Project(Base):

@@ -125,9 +125,6 @@ export default function Header({ onOpenMobileSidebar, onRequestSignOut }) {
             <Icon name="close" />
           </button>
         )}
-        <span className="app-header__search-hint" aria-hidden="true">
-          {tHeader("searchShortcut")}
-        </span>
 
         {searchFocused && query.trim() && (
           <div className="popover search-popover" role="listbox">

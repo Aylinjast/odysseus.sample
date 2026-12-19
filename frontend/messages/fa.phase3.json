@@ -116,5 +116,34 @@
     "calendarPersian": "شمسی (جلالی)",
     "calendarGregorian": "میلادی",
     "saved": "تنظیمات ذخیره شد"
+  },
+  "organizations": {
+    "tabStructure": "ساختار و تیم‌ها",
+    "tabOrgBoard": "بورد کانبان سازمان",
+    "standaloneTeams": "تیم‌های مستقل سازمان",
+    "standaloneTeamsHint": "تیم‌هایی که مستقیم زیر سازمان هستند و نیازی به دپارتمان ندارند",
+    "noStandaloneTeams": "هنوز تیم مستقلی زیر این سازمان ساخته نشده است.",
+    "createStandaloneTeam": "ایجاد تیم",
+    "standaloneBadge": "تیم مستقل سازمان",
+    "noDepartmentsHint": "ساخت دپارتمان اختیاری است؛ می‌توانید مستقیم تیم بسازید یا از بورد کانبان سازمان استفاده کنید.",
+    "departmentOptional": "دپارتمان (اختیاری)",
+    "noDepartmentOption": "بدون دپارتمان (تیم مستقل سازمان)",
+    "teamMembers": "اعضای تیم",
+    "teamMembersHint": "اعضای مورد نظر را برای این تیم انتخاب کنید (می‌توانید چند نفر انتخاب کنید)",
+    "manageTeamMembers": "مدیریت اعضای تیم",
+    "teamMembersUpdated": "اعضای تیم به‌روزرسانی شدند",
+    "membersCount": "{count} عضو",
+    "noTeamMembers": "هنوز عضوی به این تیم اضافه نشده است.",
+    "selectAllMembers": "انتخاب همه",
+    "clearMemberSelection": "پاک کردن انتخاب",
+    "searchMembersPlaceholder": "جستجوی نام یا ایمیل عضو…",
+    "saveAndAddAnother": "ذخیره و افزودن بعدی",
+    "addedCountBadge": "{count} مورد اضافه شد",
+    "orgBoardTitle": "بورد کانبان عمومی سازمان",
+    "orgBoardHint": "بدون نیاز به ساخت دپارتمان یا تیم، تسک‌های سازمان را مستقیم در اینجا مدیریت کنید."
+  },
+  "kanban": {
+    "scopeOrgOnly": "تسک‌های سطح سازمان",
+    "scopeAllOrg": "همه تسک‌های سازمان"
   }
 }

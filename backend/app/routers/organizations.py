@@ -1,4 +1,4 @@
-"""Workspaces, 3-level organizational hierarchy (Org -> Dept -> Team), members, and Kanban columns."""
+"""Workspaces, flexible organizational hierarchy (Org -> optional Dept -> optional Team), team members, and Kanban columns."""
 
 from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy import delete, select
@@ -23,7 +23,16 @@ from app.core.permissions import (
 from app.core.phone import normalize_digits
 from app.core.security import get_current_user
 from app.db.database import get_db
-from app.models.entities import BoardColumn, Department, Membership, Organization, Task, Team, User
+from app.models.entities import (
+    BoardColumn,
+    Department,
+    Membership,
+    Organization,
+    Task,
+    Team,
+    TeamMember,
+    User,
+)
 from app.schemas.domain import (
     BoardColumnCreateRequest,
     DepartmentCreateRequest,
@@ -33,6 +42,7 @@ from app.schemas.domain import (
     OrganizationCreateRequest,
     OrganizationUpdateRequest,
     TeamCreateRequest,
+    TeamMembersUpdateRequest,
     TeamUpdateRequest,
     personal_workspace_dict,
     serialize_column,
@@ -51,6 +61,35 @@ DEFAULT_COLUMNS = [
     ("inReview", "در حال بررسی"),
     ("done", "انجام شده"),
 ]
+
+
+def _sync_team_members(db: Session, org_id: str, team_id: str, requested_ids: list[str]) -> list[str]:
+    """Replaces team membership rows with deduplicated user IDs verified to belong to the organization."""
+    valid_org_user_ids = set(
+        db.scalars(select(Membership.user_id).where(Membership.organization_id == org_id)).all()
+    )
+    cleaned: list[str] = []
+    seen: set[str] = set()
+    for uid in requested_ids:
+        if uid in valid_org_user_ids and uid not in seen:
+            seen.add(uid)
+            cleaned.append(uid)
+
+    db.execute(delete(TeamMember).where(TeamMember.team_id == team_id))
+    for uid in cleaned:
+        db.add(TeamMember(team_id=team_id, user_id=uid))
+    return cleaned
+
+
+def _get_team_member_ids(db: Session, team_id: str) -> list[str]:
+    """Returns ordered member user IDs for a single team."""
+    return list(
+        db.scalars(
+            select(TeamMember.user_id)
+            .where(TeamMember.team_id == team_id)
+            .order_by(TeamMember.joined_at.asc())
+        ).all()
+    )
 
 
 # ---------- Workspaces ----------
@@ -85,7 +124,6 @@ def create_organization(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    # Ensure invite code uniqueness
     invite_code = generate_invite_code()
     while db.scalar(select(Organization).where(Organization.invite_code == invite_code)):
         invite_code = generate_invite_code()
@@ -165,10 +203,21 @@ def get_hierarchy(
         .order_by(Membership.joined_at.asc())
     ).all()
 
+    team_ids = [tm.id for tm in teams]
+    members_by_team: dict[str, list[str]] = {tid: [] for tid in team_ids}
+    if team_ids:
+        tm_rows = db.scalars(
+            select(TeamMember)
+            .where(TeamMember.team_id.in_(team_ids))
+            .order_by(TeamMember.joined_at.asc())
+        ).all()
+        for row in tm_rows:
+            members_by_team.setdefault(row.team_id, []).append(row.user_id)
+
     return {
         "organization": serialize_organization(org, membership.role),
         "departments": [serialize_department(d) for d in departments],
-        "teams": [serialize_team(tm) for tm in teams],
+        "teams": [serialize_team(tm, member_ids=members_by_team.get(tm.id, [])) for tm in teams],
         "members": [serialize_member(m, u) for m, u in member_rows],
     }
 
@@ -210,7 +259,6 @@ def delete_organization(
     if not org:
         raise api_error(404, "not_found", "Organization not found")
 
-    # Tasks reference workspace_id as a logical key ("personal" or org_id), so remove org tasks explicitly.
     org_tasks = db.scalars(select(Task).where(Task.workspace_id == org_id)).all()
     for task in org_tasks:
         db.delete(task)
@@ -276,7 +324,6 @@ def delete_department(
         raise api_error(404, "not_found", "Department not found")
     require_org_permission(db, dept.organization_id, current_user.id, P_DEPT_EDIT)
 
-    # Detach tasks belonging to this department cleanly
     dept_tasks = db.scalars(select(Task).where(Task.department_id == dept_id)).all()
     for task in dept_tasks:
         task.department_id = None
@@ -287,7 +334,37 @@ def delete_department(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-# ---------- Teams ----------
+# ---------- Teams (both inside a department AND standalone directly under an organization) ----------
+@router.post("/organizations/{org_id}/teams", status_code=status.HTTP_201_CREATED)
+def create_org_team(
+    org_id: str,
+    payload: TeamCreateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    require_org_permission(db, org_id, current_user.id, P_TEAM_CREATE)
+    dept_id = (payload.department_id or "").strip() or None
+    if dept_id is not None:
+        dept = db.get(Department, dept_id)
+        if not dept or dept.organization_id != org_id:
+            raise api_error(404, "not_found", "Department not found")
+
+    team = Team(
+        id=create_id("team"),
+        organization_id=org_id,
+        department_id=dept_id,
+        name=payload.name.strip(),
+        description=payload.description.strip(),
+    )
+    db.add(team)
+    db.flush()
+
+    member_ids = _sync_team_members(db, org_id, team.id, payload.member_ids)
+    db.commit()
+    db.refresh(team)
+    return serialize_team(team, member_ids=member_ids)
+
+
 @router.post("/departments/{dept_id}/teams", status_code=status.HTTP_201_CREATED)
 def create_team(
     dept_id: str,
@@ -308,9 +385,12 @@ def create_team(
         description=payload.description.strip(),
     )
     db.add(team)
+    db.flush()
+
+    member_ids = _sync_team_members(db, dept.organization_id, team.id, payload.member_ids)
     db.commit()
     db.refresh(team)
-    return serialize_team(team)
+    return serialize_team(team, member_ids=member_ids)
 
 
 @router.patch("/teams/{team_id}")
@@ -330,11 +410,41 @@ def update_team(
         team.name = updates["name"].strip()
     if "description" in updates and updates["description"] is not None:
         team.description = updates["description"].strip()
+    if "department_id" in updates:
+        next_dept_id = (updates["department_id"] or "").strip() or None
+        if next_dept_id is not None:
+            dept = db.get(Department, next_dept_id)
+            if not dept or dept.organization_id != team.organization_id:
+                raise api_error(404, "not_found", "Department not found")
+        team.department_id = next_dept_id
+
+    if "member_ids" in updates and updates["member_ids"] is not None:
+        member_ids = _sync_team_members(db, team.organization_id, team.id, updates["member_ids"])
+    else:
+        member_ids = _get_team_member_ids(db, team.id)
 
     db.add(team)
     db.commit()
     db.refresh(team)
-    return serialize_team(team)
+    return serialize_team(team, member_ids=member_ids)
+
+
+@router.put("/teams/{team_id}/members")
+def replace_team_members(
+    team_id: str,
+    payload: TeamMembersUpdateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    team = db.get(Team, team_id)
+    if not team:
+        raise api_error(404, "not_found", "Team not found")
+    require_org_permission(db, team.organization_id, current_user.id, P_TEAM_EDIT)
+
+    member_ids = _sync_team_members(db, team.organization_id, team.id, payload.member_ids)
+    db.commit()
+    db.refresh(team)
+    return serialize_team(team, member_ids=member_ids)
 
 
 @router.delete("/teams/{team_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -388,7 +498,67 @@ def update_member_role(
     return serialize_member(membership, user)
 
 
-# ---------- Kanban Board Columns ----------
+# ---------- Kanban Board Columns (Team-level AND Organization-level) ----------
+@router.get("/organizations/{org_id}/columns")
+def list_org_board_columns(
+    org_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    require_membership(db, org_id, current_user.id)
+    org = db.get(Organization, org_id)
+    if not org:
+        raise api_error(404, "not_found", "Organization not found")
+
+    columns = db.scalars(
+        select(BoardColumn)
+        .where(BoardColumn.organization_id == org_id, BoardColumn.team_id.is_(None))
+        .order_by(BoardColumn.order.asc())
+    ).all()
+
+    if not columns:
+        columns = [
+            BoardColumn(
+                id=f"{org_id}_org_{key}",
+                organization_id=org_id,
+                team_id=None,
+                key=key,
+                title=title,
+                order=idx,
+            )
+            for idx, (key, title) in enumerate(DEFAULT_COLUMNS)
+        ]
+        db.add_all(columns)
+        db.commit()
+
+    return [serialize_column(c) for c in columns]
+
+
+@router.post("/organizations/{org_id}/columns", status_code=status.HTTP_201_CREATED)
+def create_org_board_column(
+    org_id: str,
+    payload: BoardColumnCreateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    require_org_permission(db, org_id, current_user.id, P_COLUMNS_MANAGE)
+    existing = db.scalars(
+        select(BoardColumn).where(BoardColumn.organization_id == org_id, BoardColumn.team_id.is_(None))
+    ).all()
+    col = BoardColumn(
+        id=create_id("col"),
+        organization_id=org_id,
+        team_id=None,
+        key=None,
+        title=payload.title.strip(),
+        order=len(existing),
+    )
+    db.add(col)
+    db.commit()
+    db.refresh(col)
+    return serialize_column(col)
+
+
 @router.get("/teams/{team_id}/columns")
 def list_board_columns(
     team_id: str,
@@ -406,7 +576,14 @@ def list_board_columns(
 
     if not columns:
         columns = [
-            BoardColumn(id=f"{team_id}_{key}", team_id=team_id, key=key, title=title, order=idx)
+            BoardColumn(
+                id=f"{team_id}_{key}",
+                organization_id=team.organization_id,
+                team_id=team_id,
+                key=key,
+                title=title,
+                order=idx,
+            )
             for idx, (key, title) in enumerate(DEFAULT_COLUMNS)
         ]
         db.add_all(columns)
@@ -430,6 +607,7 @@ def create_board_column(
     existing = db.scalars(select(BoardColumn).where(BoardColumn.team_id == team_id)).all()
     col = BoardColumn(
         id=create_id("col"),
+        organization_id=team.organization_id,
         team_id=team_id,
         key=None,
         title=payload.title.strip(),
@@ -451,20 +629,42 @@ def delete_board_column(
     if not col:
         return Response(status_code=status.HTTP_204_NO_CONTENT)
 
-    team = db.get(Team, col.team_id)
-    if team:
-        require_org_permission(db, team.organization_id, current_user.id, P_COLUMNS_MANAGE)
+    if col.team_id:
+        team = db.get(Team, col.team_id)
+        if team:
+            require_org_permission(db, team.organization_id, current_user.id, P_COLUMNS_MANAGE)
+        remaining = db.scalars(
+            select(BoardColumn)
+            .where(BoardColumn.team_id == col.team_id, BoardColumn.id != column_id)
+            .order_by(BoardColumn.order.asc())
+        ).all()
+        fallback_col_id = remaining[0].id if remaining else "todo"
+        affected_tasks = db.scalars(
+            select(Task).where(Task.team_id == col.team_id, Task.column_id == column_id)
+        ).all()
+    elif col.organization_id:
+        require_org_permission(db, col.organization_id, current_user.id, P_COLUMNS_MANAGE)
+        remaining = db.scalars(
+            select(BoardColumn)
+            .where(
+                BoardColumn.organization_id == col.organization_id,
+                BoardColumn.team_id.is_(None),
+                BoardColumn.id != column_id,
+            )
+            .order_by(BoardColumn.order.asc())
+        ).all()
+        fallback_col_id = remaining[0].id if remaining else "todo"
+        affected_tasks = db.scalars(
+            select(Task).where(
+                Task.workspace_id == col.organization_id,
+                Task.team_id.is_(None),
+                Task.column_id == column_id,
+            )
+        ).all()
+    else:
+        affected_tasks = []
+        fallback_col_id = "todo"
 
-    remaining = db.scalars(
-        select(BoardColumn)
-        .where(BoardColumn.team_id == col.team_id, BoardColumn.id != column_id)
-        .order_by(BoardColumn.order.asc())
-    ).all()
-    fallback_col_id = remaining[0].id if remaining else "todo"
-
-    affected_tasks = db.scalars(
-        select(Task).where(Task.team_id == col.team_id, Task.column_id == column_id)
-    ).all()
     for task in affected_tasks:
         task.column_id = fallback_col_id
 

@@ -64,8 +64,12 @@ class DepartmentUpdateRequest(BaseModel):
 
 
 class TeamCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
     name: str = Field(min_length=1, max_length=160)
     description: str = ""
+    department_id: str | None = None
+    member_ids: list[str] = Field(default_factory=list)
 
 
 class TeamUpdateRequest(BaseModel):
@@ -73,6 +77,14 @@ class TeamUpdateRequest(BaseModel):
 
     name: str | None = Field(default=None, min_length=1, max_length=160)
     description: str | None = None
+    department_id: str | None = None
+    member_ids: list[str] | None = None
+
+
+class TeamMembersUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    member_ids: list[str] = Field(default_factory=list)
 
 
 class MemberRoleUpdateRequest(BaseModel):
@@ -217,13 +229,14 @@ def serialize_department(dept: Department) -> dict[str, Any]:
     }
 
 
-def serialize_team(team: Team) -> dict[str, Any]:
+def serialize_team(team: Team, *, member_ids: list[str] | None = None) -> dict[str, Any]:
     return {
         "id": team.id,
         "organization_id": team.organization_id,
         "department_id": team.department_id,
         "name": team.name,
         "description": team.description or "",
+        "member_ids": list(member_ids or []),
         "created_at": team.created_at.isoformat() if isinstance(team.created_at, datetime) else str(team.created_at),
     }
 
@@ -245,6 +258,7 @@ def serialize_member(membership: Membership, user: User | None) -> dict[str, Any
 def serialize_column(col: BoardColumn) -> dict[str, Any]:
     return {
         "id": col.id,
+        "organization_id": col.organization_id,
         "team_id": col.team_id,
         "key": col.key,
         "title": col.title,

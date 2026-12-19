@@ -20,15 +20,34 @@ import Icon from "@/components/Icon";
 import { PhoneInput, SelectInput, TextArea, TextInput } from "@/components/FormControls";
 import { ConfirmDialog } from "@/components/Modal";
 
-const PROFILE_FORM_FIELDS = ["firstName", "lastName", "displayName", "phone", "jobTitle", "bio", "avatarUrl"];
+const PROFILE_FORM_FIELDS = [
+  "firstName",
+  "lastName",
+  "displayName",
+  "email",
+  "phone",
+  "jobTitle",
+  "bio",
+  "avatarUrl",
+];
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Extracts editable profile fields from the user object with safe defaults.
 function extractProfileForm(user) {
   return Object.fromEntries(
     PROFILE_FORM_FIELDS.map((field) => [field, user?.[field] ?? (field === "avatarUrl" ? null : "")])
   );
 }
 
-// Full profile page with live dirty tracking and tab-close / back-navigation unsaved-changes guard.
+// Validates an optional email input and returns a translation error key or null.
+function validateOptionalEmail(value) {
+  const trimmed = String(value ?? "").trim();
+  if (!trimmed) return null;
+  return EMAIL_PATTERN.test(trimmed) ? null : "validation.invalidEmail";
+}
+
+// Full profile page with editable email/phone, live dirty tracking, and unsaved-changes guard.
 export default function ProfilePage() {
   const router = useRouter();
   const t = useTranslations();
@@ -44,6 +63,7 @@ export default function ProfilePage() {
 
   const [form, setForm] = useState(savedSnapshot);
   const [phoneError, setPhoneError] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [saving, setSaving] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
   const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false);
@@ -59,6 +79,7 @@ export default function ProfilePage() {
 
   const completion = getProfileCompletion({ ...user, ...form });
 
+  // Navigates back or prompts when there are unsaved changes.
   const handleBack = () => {
     if (isDirty) {
       setConfirmLeaveOpen(true);
@@ -67,6 +88,7 @@ export default function ProfilePage() {
     router.back();
   };
 
+  // Reads and validates a newly selected avatar image file.
   const handleAvatarChange = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -84,20 +106,33 @@ export default function ProfilePage() {
     }
   };
 
+  // Validates phone and email locally, then persists profile updates to the backend.
   const handleSave = async (event) => {
     event.preventDefault();
+    if (saving) return;
+
     const pErr = validateOptionalPhone(form.phone);
-    if (pErr) {
-      setPhoneError(t(pErr));
-      return;
-    }
+    const eErr = validateOptionalEmail(form.email);
+    setPhoneError(pErr ? t(pErr) : "");
+    setEmailError(eErr ? t(eErr) : "");
+    if (pErr || eErr) return;
+
     setSaving(true);
-    setPhoneError("");
     try {
-      await updateProfile({ ...form, onboardingCompleted: true });
+      await updateProfile({
+        ...form,
+        email: form.email.trim().toLowerCase(),
+        onboardingCompleted: true,
+      });
       showToast(t("profile.saved"));
     } catch (err) {
-      showToast(t(getErrorMessageKey(err)), { type: "error" });
+      const msgKey = getErrorMessageKey(err);
+      if (err?.code === "email_taken") {
+        setEmailError(t("auth.emailTaken"));
+      } else if (err?.code === "phone_taken") {
+        setPhoneError(t(msgKey));
+      }
+      showToast(t(msgKey), { type: "error" });
     } finally {
       setSaving(false);
     }
@@ -196,9 +231,16 @@ export default function ProfilePage() {
               />
               <TextInput
                 label={t("profile.email")}
+                type="email"
                 dir="ltr"
-                value={user.email || ""}
-                disabled
+                optional
+                placeholder={t("auth.emailPlaceholder")}
+                value={form.email}
+                onChange={(e) => {
+                  setForm((prev) => ({ ...prev, email: e.target.value }));
+                  if (emailError) setEmailError("");
+                }}
+                error={emailError}
               />
               <TextArea
                 className="form-grid__full"
@@ -213,12 +255,16 @@ export default function ProfilePage() {
             <div className="form-actions">
               <Button
                 variant="secondary"
-                onClick={() => setForm(savedSnapshot)}
+                onClick={() => {
+                  setForm(savedSnapshot);
+                  setPhoneError("");
+                  setEmailError("");
+                }}
                 disabled={!isDirty || saving}
               >
                 {t("common.cancel")}
               </Button>
-              <Button variant="primary" type="submit" disabled={!isDirty} loading={saving}>
+              <Button variant="primary" type="submit" disabled={!isDirty || saving} loading={saving}>
                 {saving ? t("common.saving") : t("common.save")}
               </Button>
             </div>

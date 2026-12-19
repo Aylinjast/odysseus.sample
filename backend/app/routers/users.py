@@ -1,7 +1,10 @@
 """Current user profile and preference management endpoints."""
 
+import re
+
 from fastapi import APIRouter, Depends
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import api_error
@@ -19,10 +22,18 @@ from app.schemas.auth import (
 
 router = APIRouter(prefix="/users", tags=["users"])
 
+_EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+
+
+class ProfileWithEmailUpdateRequest(ProfileUpdateRequest):
+    """Extends ProfileUpdateRequest so users can add or update their unique email address."""
+
+    email: str | None = None
+
 
 @router.patch("/me", response_model=UserOut)
 def update_my_profile(
-    payload: ProfileUpdateRequest,
+    payload: ProfileWithEmailUpdateRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -41,13 +52,38 @@ def update_my_profile(
                 raise api_error(409, "phone_taken", "This phone number is already in use")
             updates["phone"] = normalized
 
+    if "email" in updates:
+        raw_email = (updates["email"] or "").strip().lower()
+        if not raw_email:
+            effective_phone = updates["phone"] if "phone" in updates else current_user.phone
+            if not effective_phone:
+                raise api_error(
+                    422,
+                    "invalid_email",
+                    "Email cannot be removed unless a phone number is linked",
+                )
+            updates["email"] = None
+        else:
+            if not _EMAIL_RE.match(raw_email):
+                raise api_error(422, "invalid_email", "Invalid email address")
+            conflict = db.scalar(
+                select(User).where(User.email == raw_email, User.id != current_user.id)
+            )
+            if conflict:
+                raise api_error(409, "email_taken", "This email is already registered")
+            updates["email"] = raw_email
+
     for field, value in updates.items():
         if isinstance(value, str) and field != "avatar_url":
             value = value.strip()
         setattr(current_user, field, value)
 
     db.add(current_user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise api_error(409, "email_taken", "Email or phone number is already in use")
     db.refresh(current_user)
     return serialize_user(current_user)
 

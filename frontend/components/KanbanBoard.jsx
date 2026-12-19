@@ -28,8 +28,8 @@ function resolveTaskColumnId(task, columns) {
   return byKey ? byKey.id : columns[0].id;
 }
 
-// Interactive team Kanban board with HTML5 Drag & Drop, column CRUD, RBAC guards, and TaskDetailDrawer.
-export default function KanbanBoard({ team, departmentId, members = [] }) {
+// Interactive Kanban board supporting both Team boards and Organization-level boards (when team is null).
+export default function KanbanBoard({ team = null, organization = null, departmentId = null, members = [] }) {
   const t = useTranslations();
   const { locale } = useAppLocale();
   const fmt = useFormatters();
@@ -38,8 +38,12 @@ export default function KanbanBoard({ team, departmentId, members = [] }) {
   const { can } = usePermissions();
   const { showToast } = useToast();
 
+  const isOrgBoard = !team && Boolean(organization?.id);
+  const boardOwnerId = team?.id ?? organization?.id ?? "";
+
   const [columns, setColumns] = useState([]);
   const [loadingCols, setLoadingCols] = useState(true);
+  const [orgScope, setOrgScope] = useState("orgOnly");
 
   const [draggingId, setDraggingId] = useState(null);
   const [dragOverColId, setDragOverColId] = useState(null);
@@ -61,37 +65,43 @@ export default function KanbanBoard({ team, departmentId, members = [] }) {
   const canEditTask = can(PERMISSIONS.TASK_EDIT);
   const canDeleteTask = (task) => can(PERMISSIONS.TASK_DELETE, { isCreator: task.createdBy === user?.id });
 
+  // Loads columns for either the active team or the organization-level board.
   const loadColumns = useCallback(async () => {
+    if (!boardOwnerId) return;
     setLoadingCols(true);
     try {
-      const cols = await organizationService.listBoardColumns(team.id, locale);
+      const cols = isOrgBoard
+        ? await organizationService.listOrgBoardColumns(organization.id, locale)
+        : await organizationService.listBoardColumns(team.id, locale);
       setColumns(cols);
     } catch (err) {
       showToast(t(getErrorMessageKey(err)), { type: "error" });
     } finally {
       setLoadingCols(false);
     }
-  }, [team.id, locale, showToast, t]);
+  }, [boardOwnerId, isOrgBoard, organization?.id, team?.id, locale, showToast, t]);
 
   useEffect(() => {
     loadColumns();
   }, [loadColumns]);
 
-  const teamTasks = useMemo(
-    () => tasks.filter((item) => item.teamId === team.id),
-    [tasks, team.id]
-  );
+  const boardTasks = useMemo(() => {
+    if (isOrgBoard) {
+      return orgScope === "all" ? tasks : tasks.filter((item) => !item.teamId);
+    }
+    return tasks.filter((item) => item.teamId === team?.id);
+  }, [tasks, isOrgBoard, orgScope, team?.id]);
 
   const tasksByColumn = useMemo(() => {
     const map = Object.fromEntries(columns.map((col) => [col.id, []]));
-    teamTasks.forEach((task) => {
+    boardTasks.forEach((task) => {
       const targetId = resolveTaskColumnId(task, columns);
       if (targetId && map[targetId]) {
         map[targetId].push(task);
       }
     });
     return map;
-  }, [teamTasks, columns]);
+  }, [boardTasks, columns]);
 
   const membersById = useMemo(
     () => Object.fromEntries(members.map((m) => [m.userId, m])),
@@ -99,10 +109,11 @@ export default function KanbanBoard({ team, departmentId, members = [] }) {
   );
 
   const selectedTask = useMemo(
-    () => teamTasks.find((item) => item.id === selectedTaskId) ?? null,
-    [teamTasks, selectedTaskId]
+    () => boardTasks.find((item) => item.id === selectedTaskId) ?? null,
+    [boardTasks, selectedTaskId]
   );
 
+  // Begins HTML5 drag transfer for a task card.
   const handleDragStart = (event, task) => {
     if (!canEditTask) return;
     setDraggingId(task.id);
@@ -110,6 +121,7 @@ export default function KanbanBoard({ team, departmentId, members = [] }) {
     event.dataTransfer.setData("text/plain", task.id);
   };
 
+  // Highlights the hovered column as a valid drop target.
   const handleDragOver = (event, colId) => {
     if (!canEditTask) return;
     event.preventDefault();
@@ -117,6 +129,7 @@ export default function KanbanBoard({ team, departmentId, members = [] }) {
     if (dragOverColId !== colId) setDragOverColId(colId);
   };
 
+  // Persists column and status changes when a card is dropped onto a new column.
   const handleDrop = async (event, targetCol) => {
     event.preventDefault();
     const taskId = event.dataTransfer.getData("text/plain") || draggingId;
@@ -124,7 +137,7 @@ export default function KanbanBoard({ team, departmentId, members = [] }) {
     setDragOverColId(null);
 
     if (!taskId || !canEditTask) return;
-    const task = teamTasks.find((item) => item.id === taskId);
+    const task = boardTasks.find((item) => item.id === taskId);
     if (!task) return;
 
     const currentColId = resolveTaskColumnId(task, columns);
@@ -141,8 +154,10 @@ export default function KanbanBoard({ team, departmentId, members = [] }) {
     }
   };
 
+  // Creates a custom board column for the current team or organization board.
   const handleCreateColumn = async (event) => {
     event.preventDefault();
+    if (colBusy) return;
     if (!newColTitle.trim()) {
       setColError(t("validation.required"));
       return;
@@ -150,7 +165,11 @@ export default function KanbanBoard({ team, departmentId, members = [] }) {
     setColBusy(true);
     setColError("");
     try {
-      await organizationService.createBoardColumn({ teamId: team.id, title: newColTitle });
+      if (isOrgBoard) {
+        await organizationService.createOrgBoardColumn({ orgId: organization.id, title: newColTitle });
+      } else {
+        await organizationService.createBoardColumn({ teamId: team.id, title: newColTitle });
+      }
       showToast(t("kanban.columnCreated"));
       setNewColTitle("");
       setColModalOpen(false);
@@ -162,8 +181,9 @@ export default function KanbanBoard({ team, departmentId, members = [] }) {
     }
   };
 
+  // Deletes the targeted column and reloads columns and tasks.
   const handleConfirmDeleteColumn = async () => {
-    if (!deleteColTarget) return;
+    if (!deleteColTarget || deleting) return;
     setDeleting(true);
     try {
       await organizationService.deleteBoardColumn(deleteColTarget.id);
@@ -177,8 +197,9 @@ export default function KanbanBoard({ team, departmentId, members = [] }) {
     }
   };
 
+  // Deletes the targeted task after confirmation.
   const handleConfirmDeleteTask = async () => {
-    if (!deleteTaskTarget) return;
+    if (!deleteTaskTarget || deleting) return;
     setDeleting(true);
     try {
       await deleteTask(deleteTaskTarget.id);
@@ -203,7 +224,32 @@ export default function KanbanBoard({ team, departmentId, members = [] }) {
   return (
     <>
       <div className="kanban-toolbar">
-        <span className="kanban-toolbar__hint">{t("kanban.dragHint")}</span>
+        <div className="inline-stack" style={{ flexWrap: "wrap" }}>
+          <span className="kanban-toolbar__hint">{t("kanban.dragHint")}</span>
+          {isOrgBoard && (
+            <div className="kanban-scope-toggle" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={orgScope === "orgOnly"}
+                className={`kanban-scope-toggle__btn ${orgScope === "orgOnly" ? "kanban-scope-toggle__btn--active" : ""}`}
+                onClick={() => setOrgScope("orgOnly")}
+              >
+                {t("kanban.scopeOrgOnly")}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={orgScope === "all"}
+                className={`kanban-scope-toggle__btn ${orgScope === "all" ? "kanban-scope-toggle__btn--active" : ""}`}
+                onClick={() => setOrgScope("all")}
+              >
+                {t("kanban.scopeAllOrg")}
+              </button>
+            </div>
+          )}
+        </div>
+
         <div className="inline-stack">
           {canManageCols && (
             <Button variant="secondary" size="sm" onClick={() => setColModalOpen(true)}>
@@ -237,7 +283,11 @@ export default function KanbanBoard({ team, departmentId, members = [] }) {
             >
               <header className="kanban-column__header">
                 <div className="kanban-column__title-group">
-                  <h2 className="kanban-column__title truncate">{col.key && TASK_STATUSES.includes(col.key) ? t(`tasks.statuses.${col.key}`) : col.title}</h2>
+                  <h2 className="kanban-column__title truncate">
+                    {col.key && TASK_STATUSES.includes(col.key)
+                      ? t(`tasks.statuses.${col.key}`)
+                      : col.title}
+                  </h2>
                   <span className="badge">{fmt.number(colTasks.length)}</span>
                 </div>
 
@@ -351,8 +401,8 @@ export default function KanbanBoard({ team, departmentId, members = [] }) {
       {/* Add Task in Selected Column */}
       <TaskFormModal
         open={Boolean(createTaskCol)}
-        departmentId={departmentId}
-        teamId={team.id}
+        departmentId={isOrgBoard ? null : departmentId}
+        teamId={isOrgBoard ? null : team?.id ?? null}
         columnId={createTaskCol?.id ?? null}
         defaultStatus={
           createTaskCol?.key && TASK_STATUSES.includes(createTaskCol.key) ? createTaskCol.key : "todo"

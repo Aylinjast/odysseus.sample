@@ -77,8 +77,7 @@ export default function ReportsPage() {
       t(`tasks.priorities.${item.priority}`),
       item.dueDate ? fmt.dateKey(item.dueDate) : "",
     ]);
-    const csv = "﻿" + [headers, ...rows].map((row) => row.map(csvCell).join(",")).join("
-");
+    const csv = "\uFEFF" + [headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");

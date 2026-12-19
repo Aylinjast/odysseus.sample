@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -57,7 +58,11 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
         preferences=sanitize_preferences(payload.preferences),
     )
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise api_error(409, "email_taken", "Email is already registered")
     db.refresh(user)
 
     return AuthResponse(access_token=create_access_token(user.id), user=serialize_user(user))
@@ -67,7 +72,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
     normalized_email = payload.email.strip().lower()
     user = db.scalar(select(User).where(User.email == normalized_email))
-    if not user or not verify_password(payload.password, user.password_hash):
+    if not user or not user.password_hash or not verify_password(payload.password, user.password_hash):
         raise api_error(401, "invalid_credentials", "Incorrect email or password")
 
     return AuthResponse(access_token=create_access_token(user.id), user=serialize_user(user))
@@ -113,8 +118,15 @@ def verify_otp(payload: OtpVerifyRequest, db: Session = Depends(get_db)):
             preferences=sanitize_preferences(payload.preferences),
         )
         db.add(user)
-        db.commit()
-        db.refresh(user)
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            user = db.scalar(select(User).where(User.phone == normalized_phone))
+            if not user:
+                raise api_error(409, "phone_taken", "This phone number is already in use")
+        else:
+            db.refresh(user)
 
     return AuthResponse(access_token=create_access_token(user.id), user=serialize_user(user))
 

@@ -116,5 +116,34 @@
     "refresh": "Mesajları yenile",
     "showChannels": "Kanallar",
     "selectChannel": "Listeden bir kanal seçin"
+  },
+  "organizations": {
+    "tabStructure": "Yapı ve Takımlar",
+    "tabOrgBoard": "Kurum Kanban Panosu",
+    "standaloneTeams": "Bağımsız Takımlar",
+    "standaloneTeamsHint": "Departman gerektirmeden doğrudan kuruma bağlı çalışan takımlar",
+    "noStandaloneTeams": "Henüz bağımsız takım oluşturulmadı.",
+    "createStandaloneTeam": "Takım Oluştur",
+    "standaloneBadge": "Bağımsız Takım",
+    "noDepartmentsHint": "Departman oluşturmak isteğe bağlıdır; doğrudan takım kurabilir veya Kurum Kanban Panosunu kullanabilirsiniz.",
+    "departmentOptional": "Departman (isteğe bağlı)",
+    "noDepartmentOption": "Departman yok (bağımsız kurum takımı)",
+    "teamMembers": "Takım Üyeleri",
+    "teamMembersHint": "Bu takım için birden fazla üye seçebilirsiniz",
+    "manageTeamMembers": "Üyeleri Yönet",
+    "teamMembersUpdated": "Takım üyeleri güncellendi",
+    "membersCount": "{count} üye",
+    "noTeamMembers": "Bu takıma henüz üye eklenmedi.",
+    "selectAllMembers": "Tümünü seç",
+    "clearMemberSelection": "Seçimi temizle",
+    "searchMembersPlaceholder": "Üye adı veya e-posta ara…",
+    "saveAndAddAnother": "Kaydet ve Yeni Ekle",
+    "addedCountBadge": "{count} eklendi",
+    "orgBoardTitle": "Kurum Kanban Panosu",
+    "orgBoardHint": "Departman veya takım oluşturmadan kurum görevlerini doğrudan burada yönetin."
+  },
+  "kanban": {
+    "scopeOrgOnly": "Kurum düzeyi görevler",
+    "scopeAllOrg": "Tüm kurum görevleri"
   }
 }
